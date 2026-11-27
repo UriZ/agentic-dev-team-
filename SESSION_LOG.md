@@ -335,3 +335,22 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - criteria.md (root): QA #1 and #5 sharpened accordingly
 - team-overrides.md `## developer`: skills must not cat/Read `${CLAUDE_PLUGIN_ROOT}`; emit plugin data via allowed node script
 **Rejected**: none
+
+---
+### [2026-11-27 21:00] — developer — #3, #2 (SEC-1..6)
+**Task**: Fix #3 (team-init labels via node script) and security findings SEC-1..6 on branch plugin-2
+**Result**: COMPLETED
+**Files changed**: scripts/team-init.mjs, skills/team-init/SKILL.md, skills/qa-screenshot/SKILL.md, shared/agent-preamble.md, agents/*.md, agents/tl.md, team-overrides.md, templates/team-overrides.md, README.md, tests/team-init.test.mjs
+**Key changes**:
+- team-init.mjs: `--labels` prints labels.json; lstat skip of any existing dest (symlinks)
+- SKILL.md: node --labels, gh allowed-tools, owner/repo regex, single-quoted gh label create
+- preamble (+ all agents): untrusted-content rule, extended can-never-relax list, owner/repo validation
+- tl.md retro step 4: show exact text, explicit yes, no identifying data
+- README: Trust and updates; autoUpdate removed from snippet; `ref` pinning (sha not recognised, not documented)
+**Testing**: npm test 22/22; plugin validate --strict exit 0; /agentic-dev-team:team-init in mock X: scaffold + 10 gh label create commands, "not created".
+**Improvement Insights**:
+- [workflow]: copyFileSync COPYFILE_EXCL already refused symlinks; lstat check is explicit hardening, test covers it.
+
+#### Developer (#3 + SEC-1..6) TLDR (summary)
+> plugin-2 commits 3323e9c (#3 `--labels` + gh allowed-tools; SEC-4 lstat skip; SEC-5 team-init), 5d81f63 (SEC-2 untrusted-content preamble bullet + extended cannot-relax list; SEC-3 retro draft preview; SEC-5 preamble regex; SEC-6 qa-screenshot hosts/upload), 079f11e (SEC-1 README "Trust and updates", autoUpdate opt-in). 14 files. npm test 22/22; validate --strict 0; `/agentic-dev-team:team-init` as command in mock X: 5 created + 10 single-quoted `gh label create` commands, "not created". Pinning: `ref` verified as recognised (type error on number) for github/git sources; `sha` silently ignored → not documented. Notes: SEC-4 was hardening (COPYFILE_EXCL already refused symlinks); one compound echo denied in skill run.
+> Insights: security findings should say "verify, then harden"; skill should tell model to run commands separately; `sha` pinning would need upstream support.
