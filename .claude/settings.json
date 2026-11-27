@@ -1,5 +1,12 @@
 {
-  "agent": "tl",
+  "extraKnownMarketplaces": {
+    "agentic-dev-team": {
+      "source": { "source": "github", "repo": "UriZ/agentic-dev-team-" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": { "agentic-dev-team@agentic-dev-team": true },
+  "agent": "agentic-dev-team:tl",
   "permissions": {
     "allow": [
       "Read",

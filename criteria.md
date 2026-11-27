@@ -15,7 +15,9 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 
 ## Project-Level Quality Bar
 
-{{PROJECT_QUALITY_BAR}}
+- `npm test` and `claude plugin validate --strict .` pass
+- Files under agents/, skills/, shared/, scripts/, templates/ contain nothing project-specific
+- No npm dependencies
 
 <!-- Example:
 - Target quality: "Production-grade SaaS comparable to top indie products"
