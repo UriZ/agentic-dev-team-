@@ -29,8 +29,7 @@ export function scaffold(targetDir, templatesDir = TEMPLATES_DIR) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const { created, skipped } = scaffold(process.argv[2] ?? process.cwd());
-    const names = [...created.map((n) => [n, true]), ...skipped.map((n) => [n, false])].sort((a, b) => a[0].localeCompare(b[0]));
-    for (const [n, c] of names) console.log(c ? `create ${n}` : `skip   ${n} (exists)`);
+    for (const n of [...created, ...skipped].sort()) console.log(created.includes(n) ? `create ${n}` : `skip   ${n} (exists)`);
     console.log(`team-init: ${created.length} created, ${skipped.length} skipped`);
   } catch (err) {
     console.error(err.message);
