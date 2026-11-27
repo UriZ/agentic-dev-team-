@@ -47,7 +47,7 @@ Make the team usable from any project X without copying agents into X. This repo
 - [ ] Automated tests: manifests valid, no leftover placeholders in shipped files, every referenced agent/skill exists, init scaffolding idempotent; runnable with one command
 
 **Notes:** user-requested 2026-11-27. Work on branch `claude/confident-faraday-ykdif5`.
-**Status:** in-progress
+**Status:** in-progress (#2)
 
 ## Priority: Medium
 
