@@ -567,3 +567,20 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - agents/security.md: test allowed-tools scope headless with mock binary + negative control; re-audits list OWASP categories
 - criteria.md Security #3: prompt-level fixes marked hardening up front unless a discriminating test exists
 **Decision**: new Low → follow-up GitHub issue (real fix: `team-init.mjs --create-labels`, drop `gh label create:*`), not fixed in #2 (prompt-only fix would be unproven hardening; full cycle cost)
+
+---
+### [2026-11-27 20:59] — judge — #2, #3
+**Gate type**: final (plugin-2 @ bcf2b12 vs BASE 79c63b0, CLI 2.1.332)
+**Verdict**: FAIL (merge-readiness only; every product AC passes)
+**Score**: 8/10 product; blocked by a §8.4 step-2 critical gap
+**Key gaps**:
+- §8.4 step-2 ownership check is not empty. `git diff --name-only BASE claude/confident-faraday-ykdif5 | grep -v ...` prints `x`. It is a stray tracked file (content `gh label list`) committed in 609b4f5 "Log QA retry for #3/SEC-2" and already pushed to origin. A merge would ship it. Fix it on the main-checkout side: `git rm x`, commit, push, then re-run §8.4 steps 1–3. No product rework needed.
+- Verified by the judge: AC1 validate --strict exit 0 (LICENSE/icon flagged only for the directory profile). AC2 no `{{` in shipped dirs, and the mock TL resolved acme/widget with approver acme. AC3 TL identity plus pipeline order with only settings.json; the negative control `{}` answered as generic Claude. AC4 fallback created 4 files, skipped the pre-seeded BACKLOG.md, printed 10 commands and said "not created"; the authenticated stateful-stub run created exactly the 7 missing labels; a rerun gave 0 created / 5 skipped. #3: both runs read the labels via `team-init.mjs --labels`, with no cat/Read of the plugin root and denials []. AC5 tl.md:200-204. AC6 all refs namespaced, 0 bare. AC7 README sections. AC8 22/22. Status of both trees empty, ownership check 1 empty, merge-tree exit 0.
+- Open items acceptable for done: SEC-7, #4, the regression-test backlog item, LICENSE, §8.5.
+**Improvement Insights**:
+- [tl.md / workflow]: before each log commit in MAIN, run `git status --porcelain` and stage by explicit path (`git add SESSION_LOG.md BACKLOG.md specs/`), never `-A`/`.`, so scratch files can't be committed. Run the §8.4 step-2 ownership check after every MAIN push, not only at merge.
+- [agents (all)]: scratch output goes to the session scratchpad/mktemp, never the repo root.
+
+### [2026-11-27] — TL — final gate FAIL (merge readiness), fix
+- Final judge: all #2 AC1–8 + #3 PASS (product 8/10); FAIL on §8.4 step-2 ownership check: stray tracked file `x` (content `gh label list`, a QA stub artefact) committed by TL's `git add -A` in 609b4f5. TL error.
+- Fix: `git rm x`; MAIN log commits now by explicit path only (`SESSION_LOG.md BACKLOG.md specs/`); re-run §8.4 steps 1–3.
