@@ -29,8 +29,8 @@ SESSION_LOG.md               — Activity log template (missile-project format)
       SKILL.md
       scripts/qa-screenshot.js
 docs/
-  pipeline.html              — Animated walkthrough of the pipeline (self-contained)
-  pipeline-preview.png       — Static preview of the above, for this README
+  pipeline.html              — Interactive walkthrough of the pipeline (self-contained)
+  pipeline.svg               — Animated pipeline diagram, embedded in this README
 ```
 
 ## How to Use
@@ -90,13 +90,12 @@ Add project-specific tool permissions (e.g., `pnpm`, `turbo`, `python`, etc.) to
 
 ## Pipeline
 
-**[Open the animated walkthrough &rarr;](docs/pipeline.html)** — one task traced end to end,
-including a judge gate failing and sending the work back. Self-contained HTML, no build step.
+[![L'Atelier — one task, end to end](docs/pipeline.svg)](docs/pipeline.html)
 
-[![L'Atelier — the pipeline, end to end](docs/pipeline-preview.png)](docs/pipeline.html)
-
-> GitHub renders the image above but will not run the animation. Open `docs/pipeline.html`
-> locally, or publish `docs/` with GitHub Pages and link the hosted page.
+One task traced end to end, including a judge gate failing and sending the work back.
+The diagram above animates here in the README. For the interactive version — click any
+stage or gate to read it — open [`docs/pipeline.html`](docs/pipeline.html), a
+self-contained page with no build step.
 
 ```
 Feature request
