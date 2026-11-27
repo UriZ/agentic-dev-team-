@@ -57,6 +57,16 @@ Make the team usable from any project X without copying agents into X. This repo
 
 <!-- Add low-priority items here -->
 
+### Regression tests for #2 code-review invariants
+Tests that enforce: shared preamble directly after each agent's intro paragraph; root `architecture.md` ≤ 50 lines; team-init CLI output in scaffold order; non-EEXIST errors rethrown by `scaffold()`.
+
+**Acceptance criteria:**
+- [ ] Each invariant has a test that fails when violated
+- [ ] `npm test` passes
+
+**Notes:** found by code review / developer judge on #2 (non-blocking).
+**Status:** new
+
 ---
 
 ## Done

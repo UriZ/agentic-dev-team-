@@ -226,3 +226,25 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 #### Developer (code-review fixes) TLDR (summary)
 > #2. 4 commits on plugin-2: 7bf47fd team-init prints in scaffold order; 29abeb9 architecture.md → 49 lines; 0aa052f tl.md pipeline text (incl. code review + security) and headings (`Deployment & Git Push Policy`, `Iteration Summary`); d678d2f preamble moved after intro in all 10 agents (verbatim-checked). npm test 19/19; validate --strict 0. Findings 4, 7 untouched as instructed.
 > Insights: add tests for preamble position, architecture.md ≤ 50 lines, team-init output order.
+
+---
+### [2026-11-27 23:30] — judge — #2
+**Gate type**: per-agent (developer, after code review fixes)
+**Verdict**: PASS
+**Score**: 9/10
+**Key gaps**: none blocking. Non-blocking: `agents/architect.md:71,76` still ship this repo's own retro lessons (`docs/` = Pages root, scratchpad CLAUDE.md loading) to every project (code-review nice-to-have 4, left as instructed). No test for preamble position, `architecture.md` ≤ 50 lines, or CLI output order, so the three must-fix items could regress silently.
+**Verified**: worktree clean; `npm test` 19/19; `validate --strict` exit 0 (10 agents + 5 skills, all `agentic-dev-team:*`; LICENSE/icon notes are directory-profile only); `claude -p --plugin-dir WT` from MAIN: init lists 10 `agentic-dev-team:*` agents, skills design-doc/qa-screenshot/team-init (code-review/architecture-review are `user-invocable: false`, as expected), plugin `agentic-dev-team@inline` 1.0.0, no errors. Preamble is the first block after the intro in all 10 agents, byte-identical. CLI order is BACKLOG, SESSION_LOG, architecture, criteria, team-overrides (also mixed create/skip). `architecture.md` 49 lines. tl.md responsibility 5 and headings follow §2.6.
+**Improvement Insights**:
+- [criteria.md]: Developer table: add "shipped files contain no host-repo-specific content" (plugin repos), so retro lessons applied in MAIN don't leak into shipped agents.
+- [workflow]: when a code-review must-fix is a spec invariant (position, line cap, ordering), the fix should include a test that enforces it.
+
+### Retrospective — after judge gate (developer, #2)
+**Gate result**: PASS 9/10
+**Applied** (worktree, commit 6ccb3b1 `Retro:` on plugin-2; npm test 19/19, validate --strict 0):
+- agents/architect.md: removed repo-specific rules (docs/ Pages note, in-flight migration rule, scratchpad CLAUDE.md note) → root `team-overrides.md` `## architect`
+- team-overrides.md: `## qa` skill-list visibility flags; `## developer` repo-only lessons never go into shipped dirs
+- agents/developer.md: fixes for spec-invariant findings must add an enforcing test
+- agents/senior-developer.md: mutation testing on a `git archive` copy
+- criteria.md (root): Developer criterion 8 "Shipped files project-agnostic"
+**Backlog**: added Low item "Regression tests for #2 code-review invariants"
+**Rejected**: none. Housekeeping: deleted judge's stray `/tmp/tmp.HY10nyv7yV` (5 template copies).
