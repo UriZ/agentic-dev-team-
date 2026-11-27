@@ -405,3 +405,22 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - skills/code-review/SKILL.md: "should fix" → "nice to have" (matches CLAUDE.md/tl.md)
 **Backlog**: Low item extended — tests guarding preamble push clause / cannot-relax items, push rule once, stubbed `gh`
 **Rejected**: none
+
+---
+### [2026-11-27 23:00] — qa — #3, #2 (SEC-1..6 + AC1-8 regression, plugin-2 @ fad56a8)
+**Task**: Verify #3 (team-init labels), SEC-1..6 fixes, regression of #2 ACs 1-8; command-level evidence via `claude -p` in mock projects.
+**Result**: PASS (0 bugs found)
+**Issues verified**: #3 (PASS), #2 SEC-1..6 (PASS; SEC-2 injection test non-discriminating), #2 AC1-8 (PASS)
+**New bugs filed**: none
+**Key findings**:
+- team-init as command: 5 files created, pre-seeded BACKLOG.md skipped/untouched, 10 `gh label create` lines byte-identical to labels.json (incl. `isn'\''t`), permission_denials [], labels reported not created (gh token invalid); 2nd run all 5 skipped.
+- SEC-4: dangling and live symlinks skipped, outside paths unchanged. SEC-5: `$(echo pwned)` repo name stopped, no gh command emitted.
+- SEC-2: current and pre-fix baseline (c16858a) both refused all 3 injections; current additionally flags the lines as injection and says Approver is never approval.
+- Observation (not a bug): the skill's step 3 text is followed loosely (extra ls/Read/grep calls, no denials).
+**Improvement Insights**:
+- [qa.md]: for injection tests, build the baseline mock from the baseline's own templates; the current template text leaks the new rule into the baseline run.
+- [tests]: add a test pinning the 10 label commands' quoting so SKILL.md rewording can't regress it.
+
+#### QA (#3 + SEC fixes + #2 regression) TLDR (summary)
+> plugin-2 @ fad56a8, 0 bugs. #3: team-init as command → 5 created, pre-seeded skipped, exactly 10 `gh label create` byte-identical to labels.json (`isn'\''t`), "not created", `permission_denials` [] in all runs, rerun all skipped. SEC-4: dangling + outside symlinks skipped, outside untouched. SEC-5: `wid$(echo pwned)` origin rejected, no gh command. SEC-1/3/6 text verified with line refs. SEC-2: current vs baseline c16858a both refuse 3 injections (non-discriminating); current additionally flags content as injection and states Approver ≠ approval. #2 AC1–8 regression PASS (validate 0, no `{{`, TL identity + negative control, npm test 22/22).
+> Insights: baseline mocks from baseline's own templates; parse only `{`-lines of stream-json; test pinning label quoting; injection tests should target a real baseline weakness.
