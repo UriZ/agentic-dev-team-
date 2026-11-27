@@ -521,3 +521,30 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - agents/qa.md: stateful stubs, test every command branch; injection-test method (own baseline files, exact placement, named target weakness)
 **Backlog**: team-init step 3 — report label creates by exit status
 **Rejected**: none
+
+---
+### [2026-11-27 22:10] — security — #2, #3 (re-audit)
+**Task**: Re-audit plugin-2 @ bfda076 vs 6ccb3b1 after fixes
+**Result**: 1 new finding (0 critical, 0 high, 0 medium, 1 low); SEC-1..6 resolved/hardened, SEC-7 owner decision pending, SEC-8 still clean
+**Key findings**:
+- SEC-1 resolved (code-reading; ref pinning per docs, not executed). SEC-2 hardening, no exploit reproduced (QA 0/12 vs 0/12). SEC-3 resolved (code-reading). SEC-4 hardening (EXCL already refused dangling symlinks); test passes (npm test 22/22). SEC-5 resolved in prompt text (code-reading, model-enforced only). SEC-6 resolved (docs only).
+- NEW-1 (Low): `Bash(gh label create:*)` prefix allows any args (`--repo`, `--force`); bounded by model compliance + no delete/edit permitted.
+- Secrets scan on 6ccb3b1..bfda076: none; zero dependencies, no package-lock.
+**Improvement Insights**:
+- [skills/team-init]: pin the label commands tighter or accept; consider dropping `--force` guidance explicitly ("never pass --force").
+
+#### Security re-audit (#2/#3 @ bfda076 vs 6ccb3b1) — verbatim report
+> Mostly **code-reading only**. Ran `npm test` (22/22). Did not rerun prompt-injection tests (QA's 0/12 vs 0/12 stands).
+> | ID | Sev | Status | Basis | Notes |
+> |---|---|---|---|---|
+> | SEC-1 | M | Resolved | code-reading | `autoUpdate` gone from README snippet; "Trust and updates": update = code execution, opt-in, `ref` pinning; admits tags can be moved, read the diff. `ref` syntax not executed. "Updating" section's "With autoUpdate: true" is conditional — fine. |
+> | SEC-2 | M | Hardening only | QA baseline-vs-current 0/12 vs 0/12 | "Untrusted content" rule; approval only from live user; `Approver:` only names who TL addresses; cannot-relax list covers approver rule + external-issue confirmation; in all 10 agents, shared preamble, team-overrides + template. Prompt rule, not technical control; efficacy not proven. |
+> | SEC-3 | M | Resolved | code-reading | tl.md step 4: exact title/body/repo shown, explicit yes, redaction list. |
+> | SEC-4 | L | Hardening only | test run | COPYFILE_EXCL already refused dangling symlinks on Linux; lstat is portability hardening, commented; test passes. |
+> | SEC-5 | L | Resolved at prompt level | code-reading | regex in preamble, tl.md, team-init skill; `'\''` escaping; model-enforced; regex excludes shell metacharacters — no injection path found. |
+> | SEC-6 | L | Resolved (docs) | code-reading | localhost/architecture.md hosts only; no uploads outside project or credentials. Guidance only. |
+> | SEC-7 | I | Open — owner decision pending | code-reading | Recommend `Bash(git push:*)` in `ask` (or `deny`) in this repo's `.claude/settings.json`; its own `autoUpdate: true` acceptable for owner's repo. |
+> | SEC-8 | I | Still clean | scan run | no keys/tokens in 6ccb3b1..bfda076; zero deps, no lockfile, engines node>=22, only test script; no `child_process`/`eval` added. |
+> New allowed-tools: `--labels` reads fixed file, no path input; `gh label list:*` read-only; malicious labels.json = plugin compromise anyway; malicious origin blocked by regex; lstat TOCTOU negligible.
+> **New finding — Low** `skills/team-init/SKILL.md:5`: `Bash(gh label create:*)` prefix permits any args incl. `--repo other/repo` and `--force` (overwrites existing labels, contradicting "only missing"). Needs a misled model; worst case create/overwrite labels in a repo the token can write; no delete/edit/code exec. Fix: skill text "never `--force`; `--repo` only the validated OWNER/REPO"; or accept.
+> TLDR: 1 new issue (0C/0H/0M/1L). Insights: SKILL.md flag rule; security.md — review `:*` prefix allowed-tools as unrestricted; criteria/test — every `gh` allowed-tools entry read-only or documented.
