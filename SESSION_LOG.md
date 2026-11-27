@@ -212,3 +212,17 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 #### Code review TLDR (senior-developer, summary)
 > #2, plugin-2 79c63b0..3ba853a, reviewed with code-review skill (read from file — running senior-developer lacks Skill tool until merge). Must fix: (1) preamble placed after Responsibilities in all 10 agents — §2.4 says directly after intro; (2) team-init CLI `localeCompare` re-sort ≠ scaffold order; (3) root `architecture.md` 51 > 50 lines. Nice to have: (4) repo-specific retro lines in shipped `agents/architect.md` → move to root `team-overrides.md`; (5) tl.md responsibility 5 pipeline omits code review/security; (6) tl.md headings differ from §2.6; (7) no test for non-EEXIST rethrow. Spec corrections: §8.5 skill expectations ignore `user-invocable: false` / `disable-model-invocation`; §6 README check wording. Verified: npm test 19/19; validate --strict 0; `--plugin-dir` init lists 10 plugin + 10 project agents, no load errors; team-init idempotent/no-overwrite; template diffs empty; 6 of 7 mutations caught.
 > Insights: tl.md/spec — skill-list expectations must account for invocation flags; reviewers need GitHub tools; mutation-testing recipe via `git archive`; criteria — shipped agents must be project-agnostic.
+
+---
+### [2026-11-27] — developer — #2
+**Task**: Fix code review findings on plugin-2
+**Result**: COMPLETED
+**Files changed**: agents/*.md, scripts/team-init.mjs, architecture.md
+**Key changes**: preamble moved after intro in 10 agents; CLI output uses code-unit sort; architecture.md 49 lines; tl.md pipeline text + headings (Deployment & Git Push Policy merged, Iteration Summary)
+**Testing**: npm test 19/19 pass; claude plugin validate --strict exit 0
+**Improvement Insights**:
+- [workflow]: a test asserting preamble position (right after intro) would have caught finding 1.
+
+#### Developer (code-review fixes) TLDR (summary)
+> #2. 4 commits on plugin-2: 7bf47fd team-init prints in scaffold order; 29abeb9 architecture.md → 49 lines; 0aa052f tl.md pipeline text (incl. code review + security) and headings (`Deployment & Git Push Policy`, `Iteration Summary`); d678d2f preamble moved after intro in all 10 agents (verbatim-checked). npm test 19/19; validate --strict 0. Findings 4, 7 untouched as instructed.
+> Insights: add tests for preamble position, architecture.md ≤ 50 lines, team-init output order.
