@@ -49,7 +49,7 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 |---|-----------|--------|-------------|
 | 1 | Matches spec | Critical | Implementation matches the architect's spec — no deviations without justification |
 | 2 | Build passes | Critical | Code compiles/builds without errors |
-| 3 | Feature works | Critical | The implemented feature actually functions as specified |
+| 3 | Feature works | Critical | The implemented feature actually functions as specified — user-facing commands shown working as commands, with checked (not truncated) output |
 | 4 | Tests present | High | Implementation is tested (unit, integration, or manual verification documented) |
 | 5 | Code quality | Medium | Clean, readable code following project conventions |
 | 6 | No scope creep | High | Only what was specified was built — no extra features, no refactoring beyond scope |

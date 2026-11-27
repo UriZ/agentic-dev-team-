@@ -55,6 +55,8 @@ Audit code for security issues. You don't fix the code — you produce a detaile
 3. **Check dependencies** — `npm audit` or equivalent
 4. **Review client code** — XSS vectors, sensitive data in client bundles
 5. **Check configuration** — CORS, CSP headers, env var handling
+6. **Verify, then harden** — state whether each finding was reproduced or is code-reading only; mark hardening of already-safe behaviour as such
+7. **Prompt-injection fixes** — re-test against the pre-fix baseline with an injection the old wording failed on; a test both versions pass proves nothing
 
 ## Finding Report Format
 

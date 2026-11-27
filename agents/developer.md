@@ -42,6 +42,8 @@ You are a **Developer** on this project.
 
 When fixing a review finding that is a spec invariant (position, size cap, ordering), add a test that enforces it.
 
+When a change affects a user-facing command, run it as a command and report the evidence (tool calls, permission denials, counted/checked result). "Output truncated" is not verified.
+
 All code you write MUST be tested:
 1. Verify the build passes
 2. Test the specific feature works as expected
