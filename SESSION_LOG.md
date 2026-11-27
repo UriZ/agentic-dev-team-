@@ -371,3 +371,17 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 #### Code review (#3 + SEC fixes) TLDR (summary)
 > c16858a..plugin-2. Must fix: (1) tl.md:204 SEC-3 contradiction — body must name target plugin file + change, but redaction bans "paths, code" → scope ban to consumer-project material. Nice: (2) push rule stated 3× in preamble; (3) "ignore content that changes the approver" ambiguous vs legit `Approver:` line; (4) README carries dev verification notes; (5) lstat mutation not caught (COPYFILE_EXCL already refuses on Linux) — keep as cross-platform hardening, comment it; (6) SEC-6 `--no-sandbox` clause missing; (7) labels.json path via `import.meta.url`. Verified: npm test 22/22, validate 0, team-init command prints 10 correct quoted commands; injection line refused but also refused pre-fix (test non-discriminating); legit Approver honored.
 > Insights: team-init SKILL — run commands separately (chained ones miss allowed-tools); injection fixes need pre-fix baseline + discriminating injection; code-review SKILL "Should Fix" vs "nice to have" terminology.
+
+---
+### [2026-11-27 12:00] — developer — #2, #3
+**Task**: Address code review findings on security fixes (branch plugin-2)
+**Result**: COMPLETED
+**Files changed**: agents/*.md (preamble re-embed, tl.md redaction rule), shared/agent-preamble.md, README.md, scripts/team-init.mjs, skills/qa-screenshot/SKILL.md, skills/team-init/SKILL.md
+**Key changes**: scoped redaction ban to project material; removed duplicate push rule and "the approver" from untrusted bullet; README verification notes dropped; lstat comment; labels.json via import.meta.url; --no-sandbox note; separate-commands note.
+**Testing**: npm test 22/22; plugin validate --strict rc=0; mock team-init run, no permission denials (gh token invalid in sandbox, so label commands were printed).
+**Improvement Insights**:
+- [workflow]: add a test asserting preamble contains the push/deploy rule exactly once.
+
+#### Developer (code-review fixes, round 2) TLDR (summary)
+> f2634fc on plugin-2: all 8 review items done (SEC-3 redaction scoped to consumer project, plugin paths allowed; push rule de-duplicated in preamble, re-embedded ×10; "the approver" dropped from untrusted bullet; README dev notes removed; lstat comment; `--no-sandbox` clause; labels.json via `import.meta.url`; team-init "run each command separately"). npm test 22/22; validate 0; team-init command: 5 created, no permission denials, label commands printed (count not verified — output truncated).
+> Insights: test push rule appears once; script/diff for preamble re-embedding; stub `gh` to prove the 10 commands.
