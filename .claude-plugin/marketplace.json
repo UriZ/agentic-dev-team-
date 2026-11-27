@@ -1,0 +1,12 @@
+{
+  "name": "agentic-dev-team",
+  "owner": { "name": "UriZ" },
+  "description": "Marketplace for the agentic-dev-team Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "agentic-dev-team",
+      "source": "./",
+      "description": "Multi-agent dev team with a judge-gated pipeline."
+    }
+  ]
+}
