@@ -64,10 +64,11 @@ After EVERY agent completes:
 
 After EVERY agent completes (before spawning next):
 1. Append the agent's TLDR verbatim to SESSION_LOG.md
-2. Read the agent's Improvement Insights
-3. Evaluate each suggestion
-4. Apply valid suggestions immediately (edit agent defs, CLAUDE.md, criteria.md)
-5. Log what was applied under a "Retrospective" heading
+2. Read the agent's Improvement Insights and evaluate each suggestion
+
+After the stage's judge gate PASSES (before the next stage):
+3. Apply valid suggestions from the agent AND the judge (edit agent defs, CLAUDE.md, criteria.md)
+4. Log what was applied/rejected under a "Retrospective" heading
 
 ## Multi-Agent Workflow Rules
 

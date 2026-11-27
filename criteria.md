@@ -8,6 +8,7 @@ This file defines what the judge agent evaluates against. Three layers: project-
 STRICTNESS: medium          # low / medium / high / paranoid
 GATE_MODE: blocking         # blocking / advisory
 MAX_RETRIES: 2              # max retries per gate before escalating to user
+SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 ```
 
 ---

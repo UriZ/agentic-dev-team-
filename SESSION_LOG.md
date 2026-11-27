@@ -53,3 +53,25 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - CLAUDE.md: scratch-work note (`rm -rf` denied → fresh dirs / `fs.rmSync`)
 **Rejected / escalated**:
 - LICENSE: owner decision — raised to user, not applied
+
+---
+### [2026-11-27 20:15] — judge — #2
+**Gate type**: per-agent (architect)
+**Verdict**: PASS
+**Score**: 8/10
+**Key gaps**: (1) §3.4 `templates/SESSION_LOG.md` = "current SESSION_LOG.md verbatim" would ship this repo's #2 log entries to every project; must be header + format guide only (lines 1–26). (2) No migration/bootstrap plan for the in-flight #2 pipeline: once `.claude/agents/` is `git mv`'d, the watched project agents disappear from the running session, and `agentic-dev-team:*` agents only exist with `--plugin-dir .` (local) or a claude.ai-added marketplace (cloud). (3) Minor: templates derived from "current" root files that §3.5 and retros also modify, so the source revision is ambiguous; autoUpdate timing wording is imprecise ("after first message, random delay up to 10 min" per loading.md); the `scratch work` CLAUDE.md bullet is not mapped in §2.2.
+**Verified empirically (CLI 2.1.332, scratch mock)**: real layout passes `validate --strict`; root CLAUDE.md produces a warning and fails strict; plugin `settings.json` `agent` is reported deprecated; `.claude/CLAUDE.md` is clean; `"agent": "agentic-dev-team:tl"` in project settings + `--plugin-dir` runs the plugin TL; a missing agent silently falls back to default; `node --test "tests/*.test.mjs"` skips lib.mjs. Docs confirm cloud ignores repo extraKnownMarketplaces, commands are the legacy format, plugin agents ignore permissionMode/hooks/mcpServers/initialPrompt, `${CLAUDE_PLUGIN_ROOT}` is not set in the Bash env, and `.claude/` is a protected path.
+**Improvement Insights**:
+- [architect.md]: for specs that move or rename agent/skill files, require a "migration of the in-flight pipeline" section: which agents stay available to the remaining gates of the current issue, and how.
+- [architect.md]: when a template is derived from a live repo file, give the exact line range or a commit SHA, not "current X verbatim".
+- [workflow]: the TL applied the architect retro (architect.md, CLAUDE.md edits) before this judge gate. CLAUDE.md says retros run after the gate PASSes. Either fix the order or change the rule.
+- [criteria.md]: add `SCORE_THRESHOLD` to the Judge Configuration block. CLAUDE.md references it but it is missing, so judges have to infer the threshold.
+
+### Retrospective — after judge gate (architect, #2)
+**Gate result**: PASS 8/10 (conditional on gaps 1–2)
+**Applied**:
+- architect.md: require "Migration of the in-flight pipeline" section when moving agent/skill files; pin template sources (line range / SHA)
+- tl.md: retro edits now applied after the stage's judge gate PASSes (TLDR logging still after every agent) — aligns with CLAUDE.md
+- criteria.md: added `SCORE_THRESHOLD: 7`
+**Process note**: architect retro edits (3fee6b4) were applied before this gate — the ordering violation the judge flagged; rule now consistent.
+**Open**: gap 2 (in-flight pipeline migration) escalated to user for decision; gaps 1 & 3 → architect amendment

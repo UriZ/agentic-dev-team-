@@ -61,6 +61,8 @@ Then the full spec:
 - Reference the existing architecture.md to stay consistent
 - Verify platform/tool behaviour empirically (installed CLI, scratch dir) — don't rely on docs alone
 - Write specs to `specs/<issue>-<slug>.md` (not `docs/` — that's the public Pages root)
+- If the design moves/renames agent or skill files, include a "Migration of the in-flight pipeline" section: how the current issue's remaining gates keep their agents
+- When content derives from a live repo file, pin it (line range or commit SHA), never "current X verbatim"
 
 ## GitHub Issues (MANDATORY)
 
