@@ -248,3 +248,21 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - criteria.md (root): Developer criterion 8 "Shipped files project-agnostic"
 **Backlog**: added Low item "Regression tests for #2 code-review invariants"
 **Rejected**: none. Housekeeping: deleted judge's stray `/tmp/tmp.HY10nyv7yV` (5 template copies).
+
+---
+### [2026-11-27 20:40] — qa — #2
+**Task**: QA of plugin packaging on branch plugin-2 (worktree .worktrees/plugin-2)
+**Result**: PASS (0 bugs found)
+**Issues verified**: #2 (PASS, AC 1-8)
+**New bugs filed**: none
+**Key findings**:
+- npm test 19/19; validate --strict exit 0 (only ICON_MISSING directory warning, informational)
+- init lists 10 namespaced agents + 3 skills, no load errors; X simulation: TL identity, acme/widget, approver acme -> someone-else with override line, architect subagent_type agentic-dev-team:architect
+- team-init idempotent (checksums), skips pre-seeded file, exit 1 on missing/non-dir target, handles spaces
+- Low/info: read-only-file edge not meaningful as root (skip-on-exist short-circuits anyway)
+**Improvement Insights**:
+- [qa.md]: model answers to "no actions" prompts are vague (it won't read files); allow Read + git remote Bash via --allowedTools for identity checks.
+
+#### QA TLDR (summary)
+> #2, plugin-2 @ 6ccb3b1. All 8 ACs PASS, 0 bugs. npm test 19/19; validate --strict 0 (ICON_MISSING informational); `--plugin-dir` init: 10 `agentic-dev-team:*` agents, skills design-doc/qa-screenshot/team-init, `plugin_errors` null. Project-X simulation (`acme/widget`, settings `agent: agentic-dev-team:tl`): TL identity + `agentic-dev-team:architect`; repo `acme/widget`, approver `acme` → `someone-else` with override line → back to `acme`; team-init 5 created / 5 skipped (checksums unchanged), pre-seeded file untouched; no copied agents in X. Labels.json = 10 labels incl. `wontfix`, matches tl.md. Edge cases: missing/file target exit 1; spaces OK; read-only moot as root.
+> Insights: qa.md — derivation checks need `--allowedTools` Read + `git remote` (no-actions prompts give vague answers); spec §6 — add that recipe, note root makes read-only cases moot; criteria — optional advisory `--profile directory` check.
