@@ -7,7 +7,7 @@ allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/team-init.mjs"), Bash(no
 
 # Team init
 
-Set up the current project for the agentic dev team.
+Set up the current project for the agentic dev team. Run each command separately — never chain with `;`, `&&` or pipes, which do not match `allowed-tools`.
 
 1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/team-init.mjs"` from the project root. Show its `create`/`skip` lines. Never edit, recreate, or merge a skipped file.
 2. Resolve `owner/repo`: run `git remote get-url origin`, strip a trailing `.git`, and take the last two `/`- or `:`-separated segments. Both must match `^[A-Za-z0-9_.-]+$`; otherwise stop and report. If there is no `origin`, skip step 3 and tell the user that no labels were created.

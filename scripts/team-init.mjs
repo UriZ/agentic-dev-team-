@@ -16,7 +16,7 @@ export function scaffold(targetDir, templatesDir = TEMPLATES_DIR) {
   const skipped = [];
   for (const name of names) {
     const dest = path.join(targetDir, name);
-    // lstat: any existing entry (even a dangling symlink) is skipped, never written through
+    // lstat: cross-platform hardening (COPYFILE_EXCL semantics differ on macOS); any existing entry (even a dangling symlink) is skipped, never written through
     if (fs.lstatSync(dest, { throwIfNoEntry: false })) { skipped.push(name); continue; }
     try {
       fs.copyFileSync(path.join(templatesDir, name), dest, fs.constants.COPYFILE_EXCL);
@@ -31,7 +31,7 @@ export function scaffold(targetDir, templatesDir = TEMPLATES_DIR) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv[2] === '--labels') {
-    process.stdout.write(fs.readFileSync(path.join(path.dirname(TEMPLATES_DIR), 'scripts', 'labels.json')));
+    process.stdout.write(fs.readFileSync(new URL('labels.json', import.meta.url)));
     process.exit(0);
   }
   try {
