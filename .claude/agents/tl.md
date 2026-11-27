@@ -45,7 +45,9 @@ For each task:
 
 ## Agent Prompts
 
-Before starting a stage, list every owner-only action the spec needs (slash commands like `/add-dir`, launch flags, user-scope settings, pushes) in ONE request to the user — don't discover them mid-pipeline.
+Before starting a stage, list every owner-only action the spec needs (slash commands like `/add-dir`, launch flags, user-scope settings, pushes) in ONE request to the user — don't discover them mid-pipeline. Writes under `.git/` and `.claude/` are protected paths and prompt; list them too.
+
+Copy the spec's exact verification commands and expected outputs into QA/judge prompts — don't rely on them finding it in the spec.
 
 When owner decisions change a design, check them against the issue's acceptance criteria before re-running the architect.
 

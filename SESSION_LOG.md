@@ -143,3 +143,22 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 #### Architect TLDR v2.1 (summary)
 > #2. Spec amended to v2.1. (1) Worktree at `/home/user/agentic-dev-team-/.worktrees/plugin-2`, excluded via `.git/info/exclude` (TL; one protected-path prompt; fallback `.worktrees/.gitignore` = `*`). Verified with CLI 2.1.332: nested agents never load; nested skills skipped only because the dir is git-ignored (exclude is load-bearing, checked with `check-ignore`); nested `agent` setting ignored; worktree CLAUDE.md loads on demand (harmless); Grep/Glob skip `.worktrees/` → prompts pass the worktree path. (2) Main branch pushed after every stage; `plugin-2` local-only until final merge (accepted risk, §8.6). (3) criteria diff check fixed and dry-run with positive + negative cases. (4) `docs/` owned by neither side; MCP server-name risk restored; "never break the pipeline" in preamble. Unverified: QA via `claude --plugin-dir` sees both agent sets.
 > Insights: architect.md — CLAUDE.md/skill-loading experiments must use a mock outside the scratchpad; tl.md — list `.git/` writes in upfront owner-actions; criteria.md — "must print nothing" checks need a negative control.
+
+---
+### [2026-11-27 22:30] — judge — #2
+**Gate type**: per-agent (architect, spec v2.1)
+**Verdict**: PASS
+**Score**: 9/10
+**Key gaps**: none blocking. Minor: §8.3 QA `--plugin-dir` step is optional ("when the session supports it") and flagged unverified. Judge verified it works non-interactively (`claude -p "say ok" --plugin-dir WT --output-format stream-json --verbose` from MAIN; `system/init` `agents` lists `rootagent` + `mockplug:plugagent`). Spec should make it a concrete command with expected output, and note that WT's nested `.claude/settings.json` `agent` key is not exercised from MAIN (only §8.5 checks TL-as-main-agent).
+**Verified**: v2 gaps 1–4 resolved in diff 7a3dfce..bf2dc58. Mock `/tmp/judgemock.UIMu` (CLI 2.1.332, git 2.43, deleted after): without exclude, `nestedskill` + `.worktrees/x:rootskill` load after a worktree Read; with `.worktrees/` in `.git/info/exclude`, debug log shows "Skipped gitignored skills dir", status clean, agents = `rootagent` only, nested CLAUDE.md still loads on demand. All match §8.0. criteria diff: `criteria.md@0d72312` is 118 lines with no trailing newline, line 10 = MAX_RETRIES; the fixed command gives exit 0 on a correctly built template.
+**Improvement Insights**:
+- [architect.md]: when flagging a step as unverified, try the non-interactive form first (`claude -p … --output-format stream-json --verbose` exposes the `system/init` agents/skills/plugins lists). It takes one command.
+- [criteria.md]: Architect criterion 8: "optional" steps in procedures should either be specified with a command and expected output, or dropped.
+
+### Retrospective — after judge gate (architect v2.1, #2)
+**Gate result**: PASS 9/10
+**Applied** (in MAIN — worktree not created yet):
+- architect.md: negative controls for "must print nothing"; try `claude -p --output-format stream-json --verbose` before flagging unverified; mocks for CLAUDE.md/skill loading outside the scratchpad
+- criteria.md: Architect criterion 8 extended (negative control; no optional steps without command + expected output)
+- tl.md: list `.git/`/`.claude/` protected writes upfront; copy spec verification commands into QA/judge prompts
+**Deferred to QA prompt (not a spec edit)**: §8.3 `--plugin-dir` check made required, with exact command `cd /home/user/agentic-dev-team- && claude -p "say ok" --plugin-dir /home/user/agentic-dev-team-/.worktrees/plugin-2 --output-format stream-json --verbose` and expected `system/init` agents/skills lists
