@@ -15,8 +15,11 @@ export function scaffold(targetDir, templatesDir = TEMPLATES_DIR) {
   const created = [];
   const skipped = [];
   for (const name of names) {
+    const dest = path.join(targetDir, name);
+    // lstat: any existing entry (even a dangling symlink) is skipped, never written through
+    if (fs.lstatSync(dest, { throwIfNoEntry: false })) { skipped.push(name); continue; }
     try {
-      fs.copyFileSync(path.join(templatesDir, name), path.join(targetDir, name), fs.constants.COPYFILE_EXCL);
+      fs.copyFileSync(path.join(templatesDir, name), dest, fs.constants.COPYFILE_EXCL);
       created.push(name);
     } catch (err) {
       if (err.code !== 'EEXIST') throw err;
@@ -27,6 +30,10 @@ export function scaffold(targetDir, templatesDir = TEMPLATES_DIR) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv[2] === '--labels') {
+    process.stdout.write(fs.readFileSync(path.join(path.dirname(TEMPLATES_DIR), 'scripts', 'labels.json')));
+    process.exit(0);
+  }
   try {
     const { created, skipped } = scaffold(process.argv[2] ?? process.cwd());
     for (const n of [...created, ...skipped].sort()) console.log(created.includes(n) ? `create ${n}` : `skip   ${n} (exists)`);

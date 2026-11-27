@@ -52,5 +52,30 @@ test('team-init skill', () => {
   assert.equal(fm.name, 'team-init');
   assert.equal(fm['disable-model-invocation'], 'true');
   const body = t.split('\n---\n').slice(1).join('\n---\n');
-  assert.ok(body.includes('scripts/team-init.mjs') && body.includes('scripts/labels.json'));
+  assert.ok(body.includes('scripts/team-init.mjs') && body.includes('team-init.mjs" --labels'));
+});
+
+test('--labels prints labels.json', () => {
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/team-init.mjs'), '--labels'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), JSON.parse(read('scripts/labels.json')));
+});
+
+test('no skill allowed-tools entry reads CLAUDE_PLUGIN_ROOT via cat/Read', () => {
+  for (const f of fs.readdirSync(path.join(ROOT, 'skills'))) {
+    const tools = frontmatter(read(`skills/${f}/SKILL.md`))['allowed-tools'] ?? '';
+    assert.doesNotMatch(tools, /(cat|Read)\b[^,]*CLAUDE_PLUGIN_ROOT/, f);
+  }
+});
+
+test('scaffold never writes through symlinks', () => {
+  const d = tmp();
+  const outside = path.join(tmp(), 'outside.md');
+  fs.writeFileSync(outside, 'keep');
+  fs.symlinkSync(path.join(d, 'nowhere.md'), path.join(d, 'BACKLOG.md')); // dangling
+  fs.symlinkSync(outside, path.join(d, 'criteria.md'));
+  const r = scaffold(d);
+  assert.deepEqual(r.skipped, ['BACKLOG.md', 'criteria.md']);
+  assert.equal(fs.readFileSync(outside, 'utf8'), 'keep');
+  assert.equal(fs.existsSync(path.join(d, 'nowhere.md')), false);
 });
