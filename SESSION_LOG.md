@@ -298,3 +298,20 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - Judge FAIL 5/10: `/team-init` never run as a command — label step broken (`cat ${CLAUDE_PLUGIN_ROOT}/scripts/labels.json` blocked by out-of-working-dir check; no labels, no printed commands); AC5/AC7 unevidenced; no per-AC evidence table; report not on #2.
 - TL process violation acknowledged: security audit started before QA gate passed (out of order). Rule fix deferred to retro after gate PASS.
 - Action: `judge-fail` label + feedback on #2; QA re-run with judge gaps.
+
+---
+### [2026-11-27 21:10] — qa — #2 (retry 1/2)
+**Task**: Re-run QA of plugin-2 @ 6ccb3b1 closing judge gaps: command-level test of /agentic-dev-team:team-init, AC5/AC7 evidence, TL negative control, per-AC table
+**Result**: FAIL (1 bug found, Medium)
+**Issues verified**: #2 (AC 1-3,5-8 PASS; AC4 PASS for scaffold, FAIL for label step)
+**New bugs filed**: none by QA (TL to file: team-init label step blocked)
+**Key findings**:
+- Medium: `/agentic-dev-team:team-init` headless: `cat ${CLAUDE_PLUGIN_ROOT}/scripts/labels.json` blocked (outside allowed dirs), Read denied; no fallback commands printed. Fix `team-init.mjs --labels` verified in git-archive copy: the model then printed all 10 `gh label create` commands and said labels were not created.
+- Negative control OK (no settings -> not TL); qa-screenshot resolves ${CLAUDE_SKILL_DIR} to plugin path.
+**Improvement Insights**:
+- [qa.md]: run user-facing skills via `claude -p "/plugin:skill" --output-format stream-json --verbose` in a mock project; give a per-AC evidence table.
+- [skills]: any plugin file a skill must read from ${CLAUDE_PLUGIN_ROOT} should be emitted through an allowed `node` command, not cat/Read.
+
+#### QA retry 1 TLDR (summary)
+> #2 @ 6ccb3b1. Per-AC evidence table: AC1,2,3,5,6,7,8 PASS; AC4 scaffold PASS / labels FAIL. BUG-1 (Medium): `/agentic-dev-team:team-init` can't read `${CLAUDE_PLUGIN_ROOT}/scripts/labels.json` (cat + Read blocked by working-dir check despite allowed-tools) → no labels, no fallback commands. Verified fix in a `git archive` copy: `team-init.mjs --labels` + allowed-tools `Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/team-init.mjs" --labels)` → prints all 10 `gh label create` commands. Related Low: `gh auth status`/`gh label list:*`/`gh label create:*` not in allowed-tools. Negative control: no settings → not TL. qa-screenshot path resolution OK.
+> Insights: qa.md — test skills as commands via `claude -p "/plugin:skill"` + trace; skills should emit plugin data via node, not cat/Read; tests for `--labels` and no cat/Read of plugin root in allowed-tools; criteria QA #1 — command + output per AC.
