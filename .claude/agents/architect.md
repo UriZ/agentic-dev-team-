@@ -59,6 +59,8 @@ Then the full spec:
 - All public interfaces must be unambiguous — a developer should not need to make design decisions
 - Identify risks and edge cases explicitly
 - Reference the existing architecture.md to stay consistent
+- Verify platform/tool behaviour empirically (installed CLI, scratch dir) — don't rely on docs alone
+- Write specs to `specs/<issue>-<slug>.md` (not `docs/` — that's the public Pages root)
 
 ## GitHub Issues (MANDATORY)
 
