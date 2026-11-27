@@ -8,9 +8,7 @@
 
 ### Plugin: `.claude-plugin/`, `agents/`, `skills/`, `shared/`
 
-Manifests (`plugin.json` with a pinned semver `version`, `marketplace.json`).
-
-Ten agents, each embedding the preamble from `shared/agent-preamble.md`; `tl` is the main agent and holds the pipeline rules. Skills: `code-review`, `architecture-review`, `design-doc`, `qa-screenshot`, `team-init`.
+Manifests (`plugin.json` with a pinned semver `version`, `marketplace.json`). Ten agents, each embedding the preamble from `shared/agent-preamble.md`; `tl` is the main agent and holds the pipeline rules. Skills: `code-review`, `architecture-review`, `design-doc`, `qa-screenshot`, `team-init`.
 
 ### Scaffolding and tests: `scripts/`, `templates/`, `tests/`
 
