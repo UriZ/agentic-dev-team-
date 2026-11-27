@@ -175,12 +175,14 @@ Every agent MUST include an **Improvement Insights** section at the end of their
 
 Only include actionable, specific suggestions — not generic praise or complaints.
 
-### Team Lead Retrospective (MANDATORY — after every agent completes):
+### Team Lead Retrospective (MANDATORY):
+After every agent completes:
 1. **Capture the agent's full TLDR verbatim** in SESSION_LOG.md
-2. **Read the agent's Improvement Insights**
-3. **Evaluate each suggestion** — is it valid? Would it save time next run?
-4. **Apply valid suggestions immediately** — edit agent definitions, CLAUDE.md, criteria, or workflow docs
-5. **Log what was applied** in SESSION_LOG.md under a "Retrospective" heading
+2. **Read the agent's Improvement Insights** and evaluate each — is it valid? Would it save time next run?
+
+After the stage's judge gate PASSES (before the next stage):
+3. **Apply valid suggestions** from the agent and the judge — edit agent definitions, CLAUDE.md, criteria, or workflow docs
+4. **Log what was applied/rejected** in SESSION_LOG.md under a "Retrospective" heading
 
 ### Deployment Policy (MANDATORY)
 

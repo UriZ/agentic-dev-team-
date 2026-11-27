@@ -75,3 +75,10 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - criteria.md: added `SCORE_THRESHOLD: 7`
 **Process note**: architect retro edits (3fee6b4) were applied before this gate — the ordering violation the judge flagged; rule now consistent.
 **Open**: gap 2 (in-flight pipeline migration) escalated to user for decision; gaps 1 & 3 → architect amendment
+
+### [2026-11-27] — TL — #2 (owner design review)
+**Owner decisions**:
+- Tech stack / design principles belong in X's `architecture.md`, not a separate `team-config.md` → drop `team-config.md`; app URL / QA pages → `architecture.md` "Runtime / environments" section; approver defaults to repo owner from `git remote`, overridable in `team-overrides.md`
+- Gap 2 (in-flight pipeline): option A — developer implements in a separate git worktree; this checkout keeps `.claude/agents/` until all gates pass; merge back at end; owner does one `--plugin-dir` smoke check after
+- No LICENSE for now
+**TL fix**: CLAUDE.md retro section aligned with tl.md (apply after gate PASS)
