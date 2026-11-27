@@ -11,9 +11,11 @@ scripts/          team-init.mjs, labels.json
 templates/        the five project files team-init copies into your project
 ```
 
-## Install into a project
+## Setup — run this in your project
 
-Add to the project's `.claude/settings.json`:
+Requires: the project is a git repo with a GitHub `origin`; `gh auth login` done (optional — without it, team-init prints the label commands instead).
+
+**1. Add the team to `.claude/settings.json`** (merge these keys if the file already exists):
 
 ```json
 {
@@ -27,18 +29,30 @@ Add to the project's `.claude/settings.json`:
 }
 ```
 
-Trust the folder, then run once per clone:
+**2. Install the plugin** (once per clone):
 
 ```bash
 claude plugin install agentic-dev-team@agentic-dev-team --scope project
 ```
 
-One-step alternative inside a session: `/plugin install agentic-dev-team --marketplace UriZ/agentic-dev-team-`.
+**3. Start Claude and scaffold the project files** (trust the folder when asked):
 
-Then run `/reload-plugins` and `/agentic-dev-team:team-init`. It creates the project files below (never overwriting) and the pipeline's GitHub labels.
+```bash
+claude
+```
 
-- **Cloud sessions**: add the marketplace `UriZ/agentic-dev-team-` and enable the plugin at claude.ai/customize/plugins, because cloud sessions ignore a repo's `extraKnownMarketplaces`. The `agent` setting still applies.
-- **Note**: if the plugin isn't installed or enabled, `"agent": "agentic-dev-team:tl"` silently falls back to the default Claude Code agent (no error). If the session doesn't behave as the team lead, check `/plugin` and `/agents`.
+```
+/agentic-dev-team:team-init
+```
+
+The header should show `@agentic-dev-team:tl`. team-init creates the files below (never overwriting) and the pipeline's GitHub labels.
+
+**4. Fill in** `architecture.md` (tech stack, design principles, App URL), `criteria.md` (quality bar) and `BACKLOG.md` (work items with acceptance criteria). Then tell the TL to start on the backlog.
+
+Notes:
+- **Cloud sessions** ignore a repo's `extraKnownMarketplaces`: add the marketplace `UriZ/agentic-dev-team-` and enable the plugin once at claude.ai/customize/plugins. The `agent` setting still applies.
+- **Not the TL?** If the plugin isn't installed or enabled, `"agent": "agentic-dev-team:tl"` silently falls back to the default agent. Check `/plugin`.
+- **Local checkout instead of GitHub** (e.g. before a release): put only `{"agent": "agentic-dev-team:tl"}` in `.claude/settings.json` and run `claude --plugin-dir /path/to/agentic-dev-team`.
 
 ## Per-project files
 
