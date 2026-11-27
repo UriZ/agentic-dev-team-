@@ -66,6 +66,11 @@ Tests that enforce: shared preamble directly after each agent's intro paragraph;
 
 <!-- TL moves completed items here with issue references -->
 
+### Configurable judges, YOLO/HIL mode, direct-request entry
+Direct request from the owner (2026-11-27). `JUDGES: on|off` and `MODE: yolo|hil` in `criteria.md` with per-task labels (`judges-on/off`, `hil/yolo`); HIL = user approves breakdown + design; work can start from a direct ask, recorded in the backlog.
+
+**Status:** done (no issue; implemented by TL without pipeline — owner-approved option b, session had no team agents). v1.1.0
+
 ### Package the team as a Claude Code plugin
 Make the team usable from any project X without copying agents into X. This repo becomes a plugin + marketplace; X enables it via `.claude/settings.json`. Agents become project-agnostic; project data (backlog, log, criteria, architecture, project config) lives in X.
 

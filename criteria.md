@@ -2,6 +2,15 @@
 
 This file defines what the judge agent evaluates against. Three layers: project-level, per-role, and per-task.
 
+## Pipeline Configuration
+
+```
+MODE: yolo                  # yolo / hil — hil: the user approves the task breakdown and each design
+JUDGES: on                  # on / off — off skips every judge gate (code review, QA, security still run)
+```
+
+Per-task override: label the issue `hil` / `yolo` and/or `judges-on` / `judges-off`. The label wins over this file.
+
 ## Judge Configuration
 
 ```

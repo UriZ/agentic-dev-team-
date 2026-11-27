@@ -68,7 +68,16 @@ The approver defaults to the GitHub owner of `origin`. Permissions belong in you
 
 ## Using the team
 
-Talk to the TL. Optional roles (senior-developer, ui-designer, visual-qa, devops) are spawned only when needed. Judge knobs live in `criteria.md`.
+Ask the TL directly ("let's build X") or add items to `BACKLOG.md` and say "start on the backlog". A direct request is recorded in the backlog too. Optional roles (senior-developer, ui-designer, visual-qa, devops) are spawned only when needed.
+
+Configure in `criteria.md`, or per task with an issue label (the label wins):
+
+| Setting | Values | Effect |
+|---|---|---|
+| `MODE` | `yolo` (default) / `hil` | `hil`: you approve the task breakdown and each design before work continues |
+| `JUDGES` | `on` (default) / `off` | `off`: no judge gates; code review, QA and security still run |
+
+Labels: `hil`, `yolo`, `judges-on`, `judges-off`. Pushes and deploys always need your approval, in every mode.
 
 ## Trust and updates
 

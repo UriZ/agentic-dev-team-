@@ -597,3 +597,7 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - Owner approved merge. Retro 8acd1af on plugin-2: tl.md "push implementation branches after every stage" (after owner's local session couldn't find unpushed `plugin-2`).
 - §8.4: trees clean, ownership checks empty, merge-tree 0 → `merge --no-ff` 2a53a97; npm test 22/22; `validate --strict` passed; worktree removed; `plugin-2` deleted; pushed.
 - Open: SEC-7 owner decision; #4 (Low); backlog Low regression-test item; §8.5 owner smoke check (owner CLI 2.1.236 vs verified 2.1.332).
+
+### [2026-11-27] — TL — direct request: configurable judges, YOLO/HIL, direct-request entry (v1.1.0)
+- Owner chose option (b): TL implements directly — **no architect, code review, QA or judge** (session lost its team agents at the #2 merge). Not pipeline-verified.
+- Changes: `criteria.md` + `templates/criteria.md` `## Pipeline Configuration` (`MODE: yolo|hil`, `JUDGES: on|off`); labels `hil`, `yolo`, `judges-on`, `judges-off`; `agents/tl.md` "Where work starts" (direct request → backlog record), "Pipeline configuration", hil stops (breakdown, design), judges-off skips gates and runs retro on stage completion; README config table; plugin version 1.1.0; test for keys/labels/tl rules. npm test 23/23; validate --strict passed.

@@ -1,6 +1,6 @@
 {
   "name": "agentic-dev-team",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A multi-agent dev team for Claude Code: team lead, architect, developers, QA, security, and an independent judge running a gated pipeline over GitHub issues.",
   "author": { "name": "UriZ" },
   "homepage": "https://uriz.github.io/agentic-dev-team-/",

@@ -59,3 +59,15 @@ test('team-overrides template and approver rule', () => {
   assert.ok(!t.split('\n').some((l) => /^Approver:\s*([A-Za-z0-9-]+)$/.test(l.trim())));
   assert.ok(read('shared/agent-preamble.md').includes('Approver: <github-username>'));
 });
+
+test('pipeline configuration: MODE and JUDGES', () => {
+  for (const f of ['templates/criteria.md', 'criteria.md']) {
+    const c = read(f);
+    assert.match(c, /^MODE: yolo\b/m, f);
+    assert.match(c, /^JUDGES: on\b/m, f);
+  }
+  const names = labels.map((l) => l.name);
+  for (const n of ['hil', 'yolo', 'judges-on', 'judges-off']) assert.ok(names.includes(n), n);
+  const tl = read('agents/tl.md');
+  for (const s of ['MODE: hil', 'JUDGES: off', 'gate skipped (judges off)', 'Direct request']) assert.ok(tl.includes(s), s);
+});
