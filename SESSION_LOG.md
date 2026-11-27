@@ -120,3 +120,7 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - criteria.md: Architect criterion 8 "Operational procedures verified" (High)
 - tl.md: list owner-only actions in one upfront request; check owner design decisions against ACs; worktree path + log location in every agent prompt
 **Rejected**: none
+
+### [2026-11-27] — TL — #2 (owner decisions, v2 gaps)
+- Worktree access: 1b — worktree inside the repo (git-ignored via `.git/info/exclude`), no owner action; architect to verify no nested agent/skill loading
+- Durability: 2a — push `claude/confident-faraday-ykdif5` now and after each stage; `plugin-2` stays local until merge
