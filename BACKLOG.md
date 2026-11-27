@@ -58,7 +58,7 @@ Make the team usable from any project X without copying agents into X. This repo
 <!-- Add low-priority items here -->
 
 ### Regression tests for #2 code-review invariants
-Tests that enforce: shared preamble directly after each agent's intro paragraph; root `architecture.md` ≤ 50 lines; team-init CLI output in scaffold order; non-EEXIST errors rethrown by `scaffold()`. Also: team-init step 3 reports `gh label create` results by exit status (no improvised re-verify). Also: preamble still contains the push/deploy live-approval clause and every cannot-relax item; push rule stated once; a stubbed `gh` so the team-init command check proves label creation.
+Tests that enforce: shared preamble directly after each agent's intro paragraph; root `architecture.md` ≤ 50 lines; team-init CLI output in scaffold order; non-EEXIST errors rethrown by `scaffold()`. Also: README Migrating — general design principles go under `## Design Principles`, only UI ones under `### UI / visual`. Also: team-init step 3 reports `gh label create` results by exit status (no improvised re-verify). Also: preamble still contains the push/deploy live-approval clause and every cannot-relax item; push rule stated once; a stubbed `gh` so the team-init command check proves label creation.
 
 **Acceptance criteria:**
 - [ ] Each invariant has a test that fails when violated

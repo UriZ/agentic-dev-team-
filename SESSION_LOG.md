@@ -584,3 +584,11 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 ### [2026-11-27] — TL — final gate FAIL (merge readiness), fix
 - Final judge: all #2 AC1–8 + #3 PASS (product 8/10); FAIL on §8.4 step-2 ownership check: stray tracked file `x` (content `gh label list`, a QA stub artefact) committed by TL's `git add -A` in 609b4f5. TL error.
 - Fix: `git rm x`; MAIN log commits now by explicit path only (`SESSION_LOG.md BACKLOG.md specs/`); re-run §8.4 steps 1–3.
+
+### Retrospective — final gate (#2/#3)
+**Gate result**: product PASS on all ACs (8/10); merge-readiness FAIL (stray `x`) → fixed in eff8d3b; §8.4 steps 1–3 re-run: trees clean, both ownership checks empty, merge-tree exit 0
+**Applied** (worktree commit d0f0a49 `Retro:`; npm test 22/22, validate 0):
+- shared preamble (×10 agents): never write scratch files into the project tree
+- agents/tl.md: commit by explicit path, check porcelain first; re-run ownership check after every main-checkout push in worktree mode
+- criteria.md: "Final gate — merge pre-checks pass (Critical)"
+**Deferred**: README Migrating wording nit (design principles → `## Design Principles`, UI ones under `### UI / visual`) → backlog
