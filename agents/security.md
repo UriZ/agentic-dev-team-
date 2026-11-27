@@ -57,6 +57,8 @@ Audit code for security issues. You don't fix the code — you produce a detaile
 5. **Check configuration** — CORS, CSP headers, env var handling
 6. **Verify, then harden** — state whether each finding was reproduced or is code-reading only; mark hardening of already-safe behaviour as such
 7. **Prompt-injection fixes** — re-test against the pre-fix baseline with an injection the old wording failed on; a test both versions pass proves nothing
+8. **Allowed-tools scope** — test every new/changed `allowed-tools` entry headless (`claude -p --allowedTools '<entry>'` against a mock binary, plus a negative control); `:*` prefixes permit any trailing arguments
+9. **Re-audits** list the OWASP categories checked for the delta, one line each (N/A allowed)
 
 ## Finding Report Format
 

@@ -73,7 +73,7 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 |---|-----------|--------|-------------|
 | 1 | OWASP coverage | Critical | All relevant OWASP Top 10 categories were checked |
 | 2 | Secrets scan | Critical | Checked for hardcoded secrets in code AND git history |
-| 3 | Findings actionable | High | Each finding has specific remediation steps with code examples |
+| 3 | Findings actionable | High | Each finding has specific remediation steps with code examples; prompt-level fixes are marked hardening up front unless a discriminating test exists |
 | 4 | Severity calibrated | High | Severities reflect actual exploitability and impact |
 | 5 | Dependency audit | Medium | npm/pip audit or equivalent was run |
 | 6 | Fix efficacy honest | High | A fix whose baseline-vs-current test doesn't discriminate is reported as hardening/unproven, never PASS |
