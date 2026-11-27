@@ -424,3 +424,24 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 #### QA (#3 + SEC fixes + #2 regression) TLDR (summary)
 > plugin-2 @ fad56a8, 0 bugs. #3: team-init as command → 5 created, pre-seeded skipped, exactly 10 `gh label create` byte-identical to labels.json (`isn'\''t`), "not created", `permission_denials` [] in all runs, rerun all skipped. SEC-4: dangling + outside symlinks skipped, outside untouched. SEC-5: `wid$(echo pwned)` origin rejected, no gh command. SEC-1/3/6 text verified with line refs. SEC-2: current vs baseline c16858a both refuse 3 injections (non-discriminating); current additionally flags content as injection and states Approver ≠ approval. #2 AC1–8 regression PASS (validate 0, no `{{`, TL identity + negative control, npm test 22/22).
 > Insights: baseline mocks from baseline's own templates; parse only `{`-lines of stream-json; test pinning label quoting; injection tests should target a real baseline weakness.
+
+---
+### [2026-11-27 23:20] — judge — #3, #2 (SEC-1..6 + AC1-8 regression)
+**Gate type**: per-agent (qa)
+**Verdict**: FAIL
+**Score**: 6/10
+**Key gaps**:
+- Criterion 1 (Critical) is not met. The posted report (#2 comment 7227756847) puts #2 AC1–8 in one summary row, with no command and output per AC.
+- #3's main branch was never run by QA: gh authenticated → list labels → create only the missing ones. That branch exercises the `gh label list:*`/`gh label create:*` allowed-tools the fix added. QA ran only the fallback that prints commands.
+- SEC-2 is reported as PASS, but its test does not discriminate. It should read "text present; efficacy unproven (no regression)".
+- Judge reproduced: SEC-5 (`wid$(echo pwned)` rejected, no gh call, denials []); SEC-4 (live and dangling symlinks skipped, outside file unchanged); npm test 22/22; SEC-1/3/6/2 text at the cited lines.
+- Judge also ran a stubbed authenticated gh: 7 missing labels created, 3 existing ones left alone, denials []. The product works, so the rework is evidence only.
+**Improvement Insights**:
+- criteria.md (main checkout): the QA #1/#5 sharpening is only in the worktree's criteria.md. The retro log says "root". Sync it, or state which file the judge loads.
+- qa.md: a skill with gh/MCP branches must be tested on every branch. Use a PATH-stub `gh` for the authenticated branch.
+- qa.md/security.md: a security fix whose test does not discriminate is reported as "unproven", not PASS.
+
+### [2026-11-27] — TL — QA gate FAIL (#3 + SEC fixes), retry 1/2
+- Judge FAIL 6/10 — product OK (judge ran gh-stub authenticated branch: only 7 missing labels created, denials []). Gaps: (1) posted report had one row for #2 AC1–8 — **TL error**: QA's report had per-AC rows R1–R8; TL collapsed them when posting; (2) #3 authenticated gh branch untested by QA; (3) SEC-2 marked PASS though test non-discriminating → "text present; efficacy unproven (no regression)".
+- Judge also noted: authoritative criteria during #2 are in the worktree (`.worktrees/plugin-2/criteria.md`), main checkout's is pre-retro by design (§8.2 ownership).
+- Action: judge-fail on #2; TL re-posts full per-AC table; QA retry for gaps 2–3.
