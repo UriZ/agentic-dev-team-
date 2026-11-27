@@ -162,3 +162,8 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - criteria.md: Architect criterion 8 extended (negative control; no optional steps without command + expected output)
 - tl.md: list `.git/`/`.claude/` protected writes upfront; copy spec verification commands into QA/judge prompts
 **Deferred to QA prompt (not a spec edit)**: §8.3 `--plugin-dir` check made required, with exact command `cd /home/user/agentic-dev-team- && claude -p "say ok" --plugin-dir /home/user/agentic-dev-team-/.worktrees/plugin-2 --output-format stream-json --verbose` and expected `system/init` agents/skills lists
+
+### [2026-11-27] — TL — #2 (§8.1 setup)
+- `.worktrees/` added to `.git/info/exclude`; worktree `/home/user/agentic-dev-team-/.worktrees/plugin-2` on branch `plugin-2`
+- **BASE = 79c63b09ba0031d48d582a3cd1a258060af62058**
+- Checks: main `git status --porcelain` empty; `check-ignore` → ignored
