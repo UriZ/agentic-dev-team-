@@ -167,3 +167,21 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - `.worktrees/` added to `.git/info/exclude`; worktree `/home/user/agentic-dev-team-/.worktrees/plugin-2` on branch `plugin-2`
 - **BASE = 79c63b09ba0031d48d582a3cd1a258060af62058**
 - Checks: main `git status --porcelain` empty; `check-ignore` → ignored
+
+---
+### [2026-11-27 21:00] — developer — #2
+**Task**: Implement the plugin packaging spec (v2.1 §1–§7) in worktree plugin-2
+**Result**: COMPLETED
+**Files changed**: see `git -C /home/user/agentic-dev-team-/.worktrees/plugin-2 diff 79c63b0..plugin-2 --stat`
+**Key changes**:
+- agents/, skills/ moved with git mv; CLAUDE.md -> .claude/CLAUDE.md; preamble embedded in all 10 agents; tl.md rewritten (§2.6)
+- Added manifests, package.json, team-init skill/script, labels.json, 5 templates, shared/agent-preamble.md, tests (19 pass)
+- Dogfood: criteria.md, architecture.md, team-overrides.md, .claude/settings.json, README rewritten
+**Testing**: `npm test` 19/19 pass; `claude plugin validate --strict .` exit 0 (10 agents, 5 skills); template diffs empty/as specced; `node scripts/team-init.mjs` -> 1 create, 4 skip
+**Improvement Insights**:
+- [spec]: §3.5 caps architecture.md at 50 lines but the mandated headings make 51 the practical floor; relax to ~55.
+- [spec]: §6 README check forbids `.claude/agents` but §4.5 item 7 (migration) requires mentioning it; clarify.
+
+#### Developer TLDR (summary, TL-captured)
+> #2. Implemented spec v2.1 §1–§7 in `.worktrees/plugin-2` (branch `plugin-2`, BASE 79c63b0), 6 commits (1642287 move layout + project-agnostic agents; c2c97d3 manifests + package.json; e070eb1 team-init skill/script/labels/templates; 89587c2 dogfood files + settings + dev notes; 80704a9 README; 3ba853a tests). 47 files changed. `npm test` 19/19 pass (TL re-ran: 19 pass). `claude plugin validate --strict` exit 0: 10 agents + 5 skills under `agentic-dev-team:`; directory-profile report notes no LICENSE/icon (not used). Manual template diffs empty; no `{{` in shipped dirs; team-init dogfood: 1 created, 4 skipped. Deviations: root `architecture.md` 51 lines vs ≤50 cap; README keeps one `.claude/agents` mention (§4.5 item 7 migration step) vs §6 check; team-init output sorted by name vs "template order". Not exercised: `--plugin-dir` smoke (owner step).
+> Insights: spec — loosen 50-line cap; reword README check to "no copy instructions"; say "sorted by name". workflow — mechanical edit tables can be applied by script.
