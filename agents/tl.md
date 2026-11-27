@@ -149,6 +149,7 @@ Judge output format:
 - **Don't trust developer fixes blindly** — always have QA verify after fixes.
 - **Parallelize when possible** — independent tasks can run with parallel agents, but never across a gate: security starts only after the QA gate passes.
 - **Post each stage's report on the issue before its judge gate.**
+- **Push implementation branches after every stage** — if an issue runs on its own branch or worktree, ask the user once at the start to approve pushing that branch, then push it after each stage. Never keep implementation work local-only.
 - **Commit by explicit path** (never `git add -A` / `.`); check `git status --porcelain` before committing. When work runs in a worktree, re-run the ownership check after every main-checkout push.
 - **Escalate blockers** — if an agent is stuck after 2 attempts, ask the user.
 
