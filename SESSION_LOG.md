@@ -385,3 +385,23 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 #### Developer (code-review fixes, round 2) TLDR (summary)
 > f2634fc on plugin-2: all 8 review items done (SEC-3 redaction scoped to consumer project, plugin paths allowed; push rule de-duplicated in preamble, re-embedded ×10; "the approver" dropped from untrusted bullet; README dev notes removed; lstat comment; `--no-sandbox` clause; labels.json via `import.meta.url`; team-init "run each command separately"). npm test 22/22; validate 0; team-init command: 5 created, no permission denials, label commands printed (count not verified — output truncated).
 > Insights: test push rule appears once; script/diff for preamble re-embedding; stub `gh` to prove the 10 commands.
+
+---
+### [2026-11-27 22:30] — judge — #3, #2 (SEC-1..6)
+**Gate type**: per-agent (developer, after code review)
+**Verdict**: PASS
+**Score**: 9/10
+**Key gaps**: none blocking. Must-fix resolved: tl.md:204 bans project names/URLs/paths/code and explicitly allows plugin file paths and the plugin change. Independently verified: `--labels` output deep-equals labels.json. SKILL.md has no cat/Read of the plugin root, and the gh entries are in allowed-tools. `/agentic-dev-team:team-init` run as a command in mock X (acme/widget): 4 Bash calls, all allowed, `permission_denials` []. 5 files created. Exactly 10 `gh label create` commands, matching labels.json, with `isn'\''t` quoted correctly, and "labels were not created". Preamble is byte-identical in 10/10 agents. npm test 22/22, validate --strict exit 0. Minor: after de-duplication the push rule is stated only indirectly (in the cannot-relax list and in the "Approval for push ... only from the live user" sentence), and no test guards it. The lstat test does not discriminate on Linux (it is commented as hardening).
+**Improvement Insights**:
+- [tests]: assert that the preamble contains the push/deploy approval clause and the cannot-relax items, so later de-duplication can't silently remove them.
+- [criteria.md Developer]: when a fix changes a user-facing command, require the command-level trace (tool calls, denials, result) in the developer TLDR. The round-2 TLDR said "count not verified — output truncated".
+
+### Retrospective — after judge gate (developer, #3 + SEC fixes)
+**Gate result**: PASS 9/10 (judge independently counted 10 correctly quoted label commands, no permission denials)
+**Applied** (worktree commit fad56a8 `Retro:`; npm test 22/22, validate 0):
+- agents/security.md: "verify, then harden" (state reproduced vs code-reading; mark hardening); injection fixes re-tested against pre-fix baseline with a discriminating injection
+- agents/developer.md: user-facing command changes need command-level evidence; truncated output ≠ verified
+- criteria.md (root) Developer #3 sharpened accordingly
+- skills/code-review/SKILL.md: "should fix" → "nice to have" (matches CLAUDE.md/tl.md)
+**Backlog**: Low item extended — tests guarding preamble push clause / cannot-relax items, push rule once, stubbed `gh`
+**Rejected**: none
