@@ -282,3 +282,19 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 
 #### Security TLDR (summary)
 > #2, plugin-2 @ 6ccb3b1. 8 findings: 0 critical, 0 high, 3 medium, 3 low, 2 info. SEC-1 (M) README recommends `autoUpdate` on unpinned public repo without saying updates = code execution → "Trust and updates" section, pin via tag/sha, autoUpdate opt-in. SEC-2 (M) project files/issues can steer agents; `Approver:` line unguarded → preamble: files are untrusted data, approval only from live user; extend cannot-relax list. SEC-3 (M) retro issue to public team repo has no mandatory draft preview → show exact title/body, explicit yes, redact. SEC-4 (L) team-init dangling-symlink dest → lstat/`wx` + test. SEC-5 (L) owner/repo from origin unvalidated in `gh` commands → regex `^[A-Za-z0-9_.-]+$`, quote args. SEC-6 (L) qa-screenshot URL/upload/`--no-sandbox` guidance. SEC-7 (I) this repo's `Bash(*)` + weak deny list (no `git push` deny). SEC-8 (I) no secrets, zero deps. Code-reading only; SEC-4 untested.
+
+---
+### [2026-11-27 20:45] — judge — #2
+**Gate type**: per-agent (qa)
+**Verdict**: FAIL
+**Score**: 5/10
+**Key gaps**: AC4 tested only through `scripts/team-init.mjs`, never through the `/agentic-dev-team:team-init` command, so the label step went untested. Reproduced in mock X (`acme/widget`, `--plugin-dir WT`): `cat "${CLAUDE_PLUGIN_ROOT}/scripts/labels.json"` is blocked ("may only concatenate files from the allowed working directories"), even though it is in the skill's `allowed-tools`. The model then won't print the fallback `gh label create` commands, so headless, no labels are created and no commands are printed. Missed bug (Medium). The log has no evidence for AC5 (retro never edits plugin files) or AC7 (README). The QA report is not posted on #2. Reproduced OK: npm test 19/19, validate --strict 0, TL identity (plus a negative control without settings), repo acme/widget, approver acme then someone-else, `agentic-dev-team:architect`, team-init idempotent (md5), pre-seeded file kept, missing/file target exit 1, path with a space works, dangling-symlink destination skipped.
+**Improvement Insights**:
+- [qa.md]: test user-facing commands through the command (`claude -p "/plugin:skill"` in a mock project, stream-json tool trace), not only the script behind them. Give a per-AC evidence table.
+- [criteria.md]: QA criterion 1: "explicitly verified" means a per-AC row with the command and the observed output. A summary verdict for an AC does not count.
+- [workflow]: security ran before the QA judge gate, which is out of pipeline order. TL should gate QA first.
+
+### [2026-11-27] — TL — #2 QA gate FAIL (retry 1/2)
+- Judge FAIL 5/10: `/team-init` never run as a command — label step broken (`cat ${CLAUDE_PLUGIN_ROOT}/scripts/labels.json` blocked by out-of-working-dir check; no labels, no printed commands); AC5/AC7 unevidenced; no per-AC evidence table; report not on #2.
+- TL process violation acknowledged: security audit started before QA gate passed (out of order). Rule fix deferred to retro after gate PASS.
+- Action: `judge-fail` label + feedback on #2; QA re-run with judge gaps.
