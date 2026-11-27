@@ -592,3 +592,8 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - agents/tl.md: commit by explicit path, check porcelain first; re-run ownership check after every main-checkout push in worktree mode
 - criteria.md: "Final gate — merge pre-checks pass (Critical)"
 **Deferred**: README Migrating wording nit (design principles → `## Design Principles`, UI ones under `### UI / visual`) → backlog
+
+### [2026-11-27] — TL — #2 merged
+- Owner approved merge. Retro 8acd1af on plugin-2: tl.md "push implementation branches after every stage" (after owner's local session couldn't find unpushed `plugin-2`).
+- §8.4: trees clean, ownership checks empty, merge-tree 0 → `merge --no-ff` 2a53a97; npm test 22/22; `validate --strict` passed; worktree removed; `plugin-2` deleted; pushed.
+- Open: SEC-7 owner decision; #4 (Low); backlog Low regression-test item; §8.5 owner smoke check (owner CLI 2.1.236 vs verified 2.1.332).

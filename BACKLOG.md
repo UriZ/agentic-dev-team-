@@ -33,22 +33,6 @@ The backlog is the starting point for all work. The user adds items here, and th
 
 <!-- Add high-priority items here -->
 
-### Package the team as a Claude Code plugin
-Make the team usable from any project X without copying agents into X. This repo becomes a plugin + marketplace; X enables it via `.claude/settings.json`. Agents become project-agnostic; project data (backlog, log, criteria, architecture, project config) lives in X.
-
-**Acceptance criteria:**
-- [ ] Repo is a valid Claude Code plugin and marketplace (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`); `claude plugin validate .` passes
-- [ ] No `{{...}}` placeholders in any plugin-shipped agent/skill/command; working dir = cwd, repo = `git remote get-url origin`, project-specific values read from a per-project config file
-- [ ] Pipeline rules ship with the plugin — project X does not need the team's CLAUDE.md copied in
-- [ ] `/team-init` command scaffolds project files into X (backlog, session log, criteria, architecture, project config) without overwriting existing files, and sets up GitHub labels
-- [ ] Retrospectives never edit plugin files: project lessons → project-local overrides file read by agents; team-wide lessons → issue/PR on the team repo
-- [ ] Agent/skill cross-references use the plugin-namespaced names
-- [ ] README documents install into X (settings snippet), update flow, and per-project files; copy-based instructions removed
-- [ ] Automated tests: manifests valid, no leftover placeholders in shipped files, every referenced agent/skill exists, init scaffolding idempotent; runnable with one command
-
-**Notes:** user-requested 2026-11-27. Work on branch `claude/confident-faraday-ykdif5`.
-**Status:** in-progress (#2)
-
 ## Priority: Medium
 
 <!-- Add medium-priority items here -->
@@ -72,3 +56,20 @@ Tests that enforce: shared preamble directly after each agent's intro paragraph;
 ## Done
 
 <!-- TL moves completed items here with issue references -->
+
+### Package the team as a Claude Code plugin
+Make the team usable from any project X without copying agents into X. This repo becomes a plugin + marketplace; X enables it via `.claude/settings.json`. Agents become project-agnostic; project data (backlog, log, criteria, architecture, project config) lives in X.
+
+**Acceptance criteria:**
+- [x] Repo is a valid Claude Code plugin and marketplace (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`); `claude plugin validate .` passes
+- [x] No `{{...}}` placeholders in any plugin-shipped agent/skill/command; working dir = cwd, repo = `git remote get-url origin`, project-specific values read from a per-project config file
+- [x] Pipeline rules ship with the plugin — project X does not need the team's CLAUDE.md copied in
+- [x] `/team-init` command scaffolds project files into X (backlog, session log, criteria, architecture, project config) without overwriting existing files, and sets up GitHub labels
+- [x] Retrospectives never edit plugin files: project lessons → project-local overrides file read by agents; team-wide lessons → issue/PR on the team repo
+- [x] Agent/skill cross-references use the plugin-namespaced names
+- [x] README documents install into X (settings snippet), update flow, and per-project files; copy-based instructions removed
+- [x] Automated tests: manifests valid, no leftover placeholders in shipped files, every referenced agent/skill exists, init scaffolding idempotent; runnable with one command
+
+**Notes:** user-requested 2026-11-27. Work on branch `claude/confident-faraday-ykdif5`.
+**Status:** done (#2, #3; follow-up #4)
+
