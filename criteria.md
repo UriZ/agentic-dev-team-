@@ -39,6 +39,7 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 | 5 | Risks identified | Medium | Edge cases, failure modes, and constraints are called out explicitly |
 | 6 | Implementation actionable | High | Spec is detailed enough that a developer can implement without asking questions |
 | 7 | Technology choices justified | Medium | Any technology or library choice has clear reasoning with tradeoffs |
+| 8 | Operational procedures verified | High | Migration/release/setup steps are dry-run verified, or explicitly flagged as unverified; each step names who performs it |
 
 ### Developer
 

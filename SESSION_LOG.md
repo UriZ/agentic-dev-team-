@@ -100,3 +100,23 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 #### Architect TLDR v2 (verbatim summary)
 > GitHub issue(s): #2. Rewrote `specs/2-plugin.md` as v2 (613 lines, "Changes since v1" at top). (A) `team-config.md` dropped everywhere; tech stack/constraints → `architecture.md` `## Tech Stack` + `### Constraints`; UI principles → `## Design Principles` `### UI / visual`; app URL/QA pages → `## Runtime / environments` (`App URL:`, `QA pages:`; empty/`TODO` = unset); approver = first `^Approver:\s*([A-Za-z0-9-]+)$` line in `team-overrides.md`, else owner from `git remote`; AC 2 mapped to `architecture.md` + `team-overrides.md` + `criteria.md`; team-init now 5 templates. (B) New §8 migration: worktree `/home/user/agentic-dev-team-plugin` on branch `plugin-2`; file ownership (main checkout: `SESSION_LOG.md`, `BACKLOG.md`, `specs/**` only; worktree: everything else; retros during #2 → worktree as `Retro:` commits); gates run on worktree with existing agents; merge via `merge-tree` pre-check + `git merge --no-ff plugin-2`, then `npm test` + `validate --strict`, remove worktree; owner smoke check with `claude --plugin-dir .`. (C) Templates pinned to `0d72312` with line ranges and listed edits; diff checks in §6. (D) auto-update timing fixed; README fallback note; §2.2 maps scratch-work + retro wording. (E) test 9 lookbehind described in words. Also: `{{GITHUB_USERNAME}}` location corrected; TL judge gates read `SCORE_THRESHOLD`; new test 20 (architecture template sections, no `team-config` mentions). Risks: worktree path permissions (`/add-dir`); ownership slips → merge conflict (caught by §8.4 checks); retro edits during #2 only reach agents after merge.
 > Improvement Insights: tl.md — for worktree issues put the worktree absolute path + "log to main checkout SESSION_LOG.md" in every agent prompt; architect.md — has no Write/Edit, add them or state specs are written via Bash; workflow — check owner design decisions against issue ACs before architect re-runs.
+
+---
+### [2026-11-27 21:30] — judge — #2
+**Gate type**: per-agent (architect, spec v2)
+**Verdict**: PASS
+**Score**: 8/10
+**Key gaps**: (1) §8.1 access step is not TL-executable as written: `/add-dir` is a user slash command, `--add-dir` is a launch flag, and `permissions.additionalDirectories` in this checkout's `.claude/settings.json` / `settings.local.json` breaks §8.2 ownership (`.claude/**` is worktree-owned), dirties the tree (§8.4 step 1; `settings.local.json` is not gitignored) and is a protected path. Must name the owner action or user-scope settings. (2) §6 criteria diff check cannot print nothing: `criteria.md@0d72312` has no trailing newline, the template must have one, so diff reports "No newline at end of file" (reproduced). (3) Unpushed local `plugin-2` branch is the only copy of the implementation; container-loss risk not stated. (4) Minor: §5 says `docs/` is not touched in the worktree while §8.2 lists `docs/**` as worktree-owned; v1 risk about `mcp__github__*` matching only a server named `github` was dropped; preamble omits the "never break the pipeline" bullet although §2.2 maps CLAUDE.md lines 22–29 to it.
+**Verified**: all template line ranges/edits against `git show 0d72312:*`; CLAUDE.md line refs at `3c22bf1`; §8.1–8.4 dry run in a scratch clone (worktree add, git mv, retro commit, ownership checks, merge-tree, merge --no-ff, worktree remove, branch -d) all succeed with git 2.43.
+**Improvement Insights**:
+- [architect.md]: migration sections must say who performs each step (TL vs owner) and check that it does not touch files the plan itself declares owned by the other side.
+- [architect.md]: when a spec gives a shell check that "must print nothing", run it against a mock output first.
+- [criteria.md]: add an architect criterion: "operational procedures (migration, release) dry-run verified or flagged as unverified".
+
+### Retrospective — after judge gate (architect v2, #2)
+**Gate result**: PASS 8/10. Open gaps → architect v2.1 amendment: (1) `/add-dir` is owner-only, (2) criteria diff check newline, (3) `plugin-2` durability risk, (4) nits (docs/ ownership, mcp server-name risk, "never break the pipeline" bullet)
+**Applied**:
+- architect.md: Write/Edit tools (scoped to `specs/**` + own log entry); operational procedures must name who does each step, respect ownership splits, and be dry-run verified
+- criteria.md: Architect criterion 8 "Operational procedures verified" (High)
+- tl.md: list owner-only actions in one upfront request; check owner design decisions against ACs; worktree path + log location in every agent prompt
+**Rejected**: none

@@ -45,7 +45,12 @@ For each task:
 
 ## Agent Prompts
 
+Before starting a stage, list every owner-only action the spec needs (slash commands like `/add-dir`, launch flags, user-scope settings, pushes) in ONE request to the user — don't discover them mid-pipeline.
+
+When owner decisions change a design, check them against the issue's acceptance criteria before re-running the architect.
+
 When spawning agents, always include:
+- If the issue runs in a git worktree: the worktree's absolute path, and that logs go to the main checkout's SESSION_LOG.md
 - Which GitHub issue number(s) they're working on
 - The specific task description
 - Any relevant context (specs, prior agent output, judge feedback)
