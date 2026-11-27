@@ -548,3 +548,22 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 > New allowed-tools: `--labels` reads fixed file, no path input; `gh label list:*` read-only; malicious labels.json = plugin compromise anyway; malicious origin blocked by regex; lstat TOCTOU negligible.
 > **New finding — Low** `skills/team-init/SKILL.md:5`: `Bash(gh label create:*)` prefix permits any args incl. `--repo other/repo` and `--force` (overwrites existing labels, contradicting "only missing"). Needs a misled model; worst case create/overwrite labels in a repo the token can write; no delete/edit/code exec. Fix: skill text "never `--force`; `--repo` only the validated OWNER/REPO"; or accept.
 > TLDR: 1 new issue (0C/0H/0M/1L). Insights: SKILL.md flag rule; security.md — review `:*` prefix allowed-tools as unrestricted; criteria/test — every `gh` allowed-tools entry read-only or documented.
+
+---
+### [2026-11-27 23:30] — judge — #2, #3
+**Gate type**: per-agent (security re-audit @ bfda076 vs 6ccb3b1)
+**Verdict**: PASS
+**Score**: 8/10
+**Key gaps**: (1) The new Low was labelled code-reading even though a 2-minute headless test was possible. The judge reproduced it: with `--allowedTools 'Bash(gh label create:*)'`, a mock `gh` ran `gh label create 'bug' --repo other-owner/other-repo --force --color 'ff0000'` with no prompt (permission_denials []). Negative control: `gh label delete` with the same allow-list was denied. The Low is real and correctly rated. (2) The report doesn't name the OWASP categories it checked for the delta (A01/A03/A05/A08 are covered implicitly). (3) The Low's fix doesn't give the exact wording, and it doesn't say that a prompt-text fix is hardening only (the prefix rule can't be narrowed technically). Judge secrets grep over `log -p 6ccb3b1..plugin-2`: clean. SEC-2/SEC-4 correctly reported as hardening, SEC-7 correctly left open as an owner decision.
+**Recommendation**: proceed to the final gate. Put the Low in the backlog as a follow-up issue (`security`, Low) with the reproduction. Don't re-enter dev→review→QA now.
+**Improvement Insights**:
+- [security.md]: for any new or changed `allowed-tools` entry, reproduce the claimed scope with a headless `claude -p --allowedTools '<entry>'` run against a mock binary, plus a negative control. Label it reproduced, not code-reading.
+- [security.md]: re-audits should list the OWASP categories checked for the delta, one line each (even "N/A").
+- [criteria.md]: Security #3: for prompt-level remediations, say whether a discriminating test exists. If none does, mark the fix "hardening" up front, in line with criterion #6.
+
+### Retrospective — after judge gate (security re-audit, #2/#3)
+**Gate result**: PASS 8/10 (judge reproduced the new Low: `Bash(gh label create:*)` allows `--repo other/x --force`; `gh label delete` denied as control)
+**Applied** (worktree `Retro:` commit; npm test 22/22):
+- agents/security.md: test allowed-tools scope headless with mock binary + negative control; re-audits list OWASP categories
+- criteria.md Security #3: prompt-level fixes marked hardening up front unless a discriminating test exists
+**Decision**: new Low → follow-up GitHub issue (real fix: `team-init.mjs --create-labels`, drop `gh label create:*`), not fixed in #2 (prompt-only fix would be unproven hardening; full cycle cost)
