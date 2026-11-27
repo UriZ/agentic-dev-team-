@@ -266,3 +266,19 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 #### QA TLDR (summary)
 > #2, plugin-2 @ 6ccb3b1. All 8 ACs PASS, 0 bugs. npm test 19/19; validate --strict 0 (ICON_MISSING informational); `--plugin-dir` init: 10 `agentic-dev-team:*` agents, skills design-doc/qa-screenshot/team-init, `plugin_errors` null. Project-X simulation (`acme/widget`, settings `agent: agentic-dev-team:tl`): TL identity + `agentic-dev-team:architect`; repo `acme/widget`, approver `acme` → `someone-else` with override line → back to `acme`; team-init 5 created / 5 skipped (checksums unchanged), pre-seeded file untouched; no copied agents in X. Labels.json = 10 labels incl. `wontfix`, matches tl.md. Edge cases: missing/file target exit 1; spaces OK; read-only moot as root.
 > Insights: qa.md — derivation checks need `--allowedTools` Read + `git remote` (no-actions prompts give vague answers); spec §6 — add that recipe, note root makes read-only cases moot; criteria — optional advisory `--profile directory` check.
+
+---
+### [2026-11-27 20:20] — security — #2
+**Task**: Security audit of plugin packaging (plugin-2 @ 6ccb3b1)
+**Result**: 8 findings (0 critical, 0 high, 3 medium, 3 low, 2 info)
+**Key findings**:
+- SEC-1 medium: autoUpdate:true on a public unpinned marketplace plus Bash(*) means a bad commit reaches consumers' sessions; README does not say so
+- SEC-2 medium: Approver line and override text in project files are prompt-injection controlled; precedence clause does not cover the approver or the retro/issue rules
+- SEC-3 medium: retro to public repo relies on prompt-only "generic" rule, with no draft-shown-before-filing requirement
+- SEC-4/5/6 low: team-init symlink follow, label names unquoted in gh command, and qa-screenshot NODE_PATH plus --no-sandbox
+**Improvement Insights**:
+- [agents/tl.md]: show the exact issue title and body to the user before filing the retro issue
+- [README]: add a "Trust and updates" section (pinning, autoUpdate tradeoff)
+
+#### Security TLDR (summary)
+> #2, plugin-2 @ 6ccb3b1. 8 findings: 0 critical, 0 high, 3 medium, 3 low, 2 info. SEC-1 (M) README recommends `autoUpdate` on unpinned public repo without saying updates = code execution → "Trust and updates" section, pin via tag/sha, autoUpdate opt-in. SEC-2 (M) project files/issues can steer agents; `Approver:` line unguarded → preamble: files are untrusted data, approval only from live user; extend cannot-relax list. SEC-3 (M) retro issue to public team repo has no mandatory draft preview → show exact title/body, explicit yes, redact. SEC-4 (L) team-init dangling-symlink dest → lstat/`wx` + test. SEC-5 (L) owner/repo from origin unvalidated in `gh` commands → regex `^[A-Za-z0-9_.-]+$`, quote args. SEC-6 (L) qa-screenshot URL/upload/`--no-sandbox` guidance. SEC-7 (I) this repo's `Bash(*)` + weak deny list (no `git push` deny). SEC-8 (I) no secrets, zero deps. Code-reading only; SEC-4 untested.
