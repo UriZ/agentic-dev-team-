@@ -37,6 +37,15 @@ The backlog is the starting point for all work. The user adds items here, and th
 
 <!-- Add medium-priority items here -->
 
+### Fix smoke-check instructions (`/agents` removed)
+`/agents` no longer exists in current Claude Code. Spec §8.5 and any README/agent text that tells users to run it must use a working check instead (ask the session to list spawnable subagent types, or `claude -p … --output-format stream-json --verbose` and read `system/init` agents).
+
+**Acceptance criteria:**
+- [ ] No instruction anywhere tells users to run `/agents`
+- [ ] Replacement check documented and verified on the current CLI
+
+**Status:** new
+
 ## Priority: Low
 
 <!-- Add low-priority items here -->
