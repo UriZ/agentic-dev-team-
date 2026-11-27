@@ -315,3 +315,23 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 #### QA retry 1 TLDR (summary)
 > #2 @ 6ccb3b1. Per-AC evidence table: AC1,2,3,5,6,7,8 PASS; AC4 scaffold PASS / labels FAIL. BUG-1 (Medium): `/agentic-dev-team:team-init` can't read `${CLAUDE_PLUGIN_ROOT}/scripts/labels.json` (cat + Read blocked by working-dir check despite allowed-tools) → no labels, no fallback commands. Verified fix in a `git archive` copy: `team-init.mjs --labels` + allowed-tools `Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/team-init.mjs" --labels)` → prints all 10 `gh label create` commands. Related Low: `gh auth status`/`gh label list:*`/`gh label create:*` not in allowed-tools. Negative control: no settings → not TL. qa-screenshot path resolution OK.
 > Insights: qa.md — test skills as commands via `claude -p "/plugin:skill"` + trace; skills should emit plugin data via node, not cat/Read; tests for `--labels` and no cat/Read of plugin root in allowed-tools; criteria QA #1 — command + output per AC.
+
+---
+### [2026-11-27 21:40] — judge — #2
+**Gate type**: per-agent (qa), retry 1/2
+**Verdict**: PASS
+**Score**: 8/10
+**Key gaps**: none blocking for QA. BUG-1 (`/agentic-dev-team:team-init` label step) reproduced independently: headless, the `cat`/Read of `${CLAUDE_PLUGIN_ROOT}/scripts/labels.json` were blocked, no labels were created, no commands were printed. `gh auth status` was also denied. Minor: the verified fix only reaches the print-commands fallback, so the combined BUG-1 + Low still leaves AC4 unmet. The severity split understates this. The QA report is still not on #2.
+**Improvement Insights**:
+- criteria.md QA #1: say that user-facing commands/skills must be run as commands (`claude -p "/plugin:skill"` in a mock project, with the trace kept). Unit-running the scripts is not enough.
+- criteria.md QA #5: if a bug makes an issue AC fail, its severity must be at least High, or the bug must be marked "AC-blocking".
+- workflow: the TL posts the QA report to the GitHub issue before the judge gate runs.
+
+### Retrospective — after judge gate (QA retry 1, #2)
+**Gate result**: PASS 8/10 (QA work); AC4 labels still FAIL in product → BUG-1 raised to High (AC-blocking)
+**Applied** (worktree commit c16858a `Retro:`; npm test 19/19):
+- agents/qa.md: test user-facing commands as commands (`claude -p "/plugin:skill"` + trace); one evidence row per AC + negative control; AC-blocking bugs ≥ High
+- agents/tl.md: no parallelism across a gate (security only after QA gate passes); post each stage's report on the issue before its gate
+- criteria.md (root): QA #1 and #5 sharpened accordingly
+- team-overrides.md `## developer`: skills must not cat/Read `${CLAUDE_PLUGIN_ROOT}`; emit plugin data via allowed node script
+**Rejected**: none
