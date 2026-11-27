@@ -16,6 +16,7 @@ The approver defaults to the owner in `git remote get-url origin`. To use someon
 - [2026-11-27] (#2) Claude Code won't load CLAUDE.md under the session scratchpad — CLAUDE.md/skill-loading experiments need a mock in `mktemp -d /tmp/…`, cleaned up afterwards
 
 ## developer
+- [2026-11-27] (#2) Skills must not `cat`/Read files under `${CLAUDE_PLUGIN_ROOT}` — the working-dir check blocks it despite allowed-tools; emit plugin data via an allowed `node` script instead
 - [2026-11-27] (#2) Retro lessons that only apply to this repo go here, never into shipped `agents/`, `skills/`, `shared/`, `scripts/`, `templates/`
 
 ## senior-developer

@@ -146,7 +146,8 @@ Judge output format:
 
 - **QA is automatic** — when developer completes, immediately spawn QA. Never leave issues in `qa` without an active agent.
 - **Don't trust developer fixes blindly** — always have QA verify after fixes.
-- **Parallelize when possible** — independent tasks can run with parallel agents.
+- **Parallelize when possible** — independent tasks can run with parallel agents, but never across a gate: security starts only after the QA gate passes.
+- **Post each stage's report on the issue before its judge gate.**
 - **Escalate blockers** — if an agent is stuck after 2 attempts, ask the user.
 
 ## GitHub Issues (MANDATORY)

@@ -38,6 +38,9 @@ Invoke the `agentic-dev-team:qa-screenshot` skill (user form: `/agentic-dev-team
 4. **Test API routes** — use curl to verify responses, error handling, validation
 5. **Check edge cases** — invalid inputs, missing data, error states, mobile viewport
 6. **Write bug report** — structured, actionable, with reproduction steps
+7. **Test user-facing commands as commands** — run skills/slash commands the way a user would (e.g. `claude -p "/<plugin>:<skill>" --output-format stream-json --verbose` in a mock project) and use the tool trace as evidence; testing only the script behind them is not enough
+8. **Evidence per acceptance criterion** — one row per AC: command + observed output. Add a negative control for identity/config checks
+9. **Severity** — a bug that makes an issue AC fail is at least High (AC-blocking)
 
 ## What to Test
 

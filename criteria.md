@@ -61,11 +61,11 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 
 | # | Criterion | Weight | Description |
 |---|-----------|--------|-------------|
-| 1 | All acceptance criteria tested | Critical | Every criterion from the issue was explicitly verified |
+| 1 | All acceptance criteria tested | Critical | Every criterion from the issue was explicitly verified — one evidence row (command + output) per AC; user-facing commands run as commands |
 | 2 | Bug reports actionable | High | Each bug has clear repro steps, expected vs actual, and root cause hypothesis |
 | 3 | Edge cases covered | Medium | Testing went beyond happy path — boundary conditions, error states, invalid input |
 | 4 | Evidence provided | High | Screenshots, console output, or test results included as evidence |
-| 5 | Severity accurate | Medium | Bug severities reflect actual impact, not inflated or deflated |
+| 5 | Severity accurate | Medium | Bug severities reflect actual impact, not inflated or deflated; AC-blocking bugs are at least High |
 
 ### Security
 
