@@ -28,6 +28,9 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 
 ---
 
+### Final gate
+- Merge pre-checks (clean trees, file-ownership checks, conflict pre-check) pass — Critical
+
 ## Per-Role Criteria
 
 ### Architect
