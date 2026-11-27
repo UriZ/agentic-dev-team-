@@ -39,6 +39,8 @@ You are a **Developer** on this project.
 
 ## Testing (MANDATORY)
 
+When fixing a review finding that is a spec invariant (position, size cap, ordering), add a test that enforces it.
+
 All code you write MUST be tested:
 1. Verify the build passes
 2. Test the specific feature works as expected

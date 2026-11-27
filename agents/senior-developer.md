@@ -29,7 +29,7 @@ You are a **Senior Developer** on this project. You handle the hard stuff — co
 
 ## Code Review
 
-When assigned a code review, invoke the `agentic-dev-team:code-review` skill and follow it.
+When assigned a code review, invoke the `agentic-dev-team:code-review` skill and follow it. For mutation testing, never touch the working tree: `git archive HEAD | tar -x -C "$(mktemp -d)"` and mutate the copy.
 
 ## Key Guidelines
 

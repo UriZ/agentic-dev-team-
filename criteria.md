@@ -54,6 +54,7 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 | 5 | Code quality | Medium | Clean, readable code following project conventions |
 | 6 | No scope creep | High | Only what was specified was built — no extra features, no refactoring beyond scope |
 | 7 |less is more| High | short concise code and text. no ai slop |
+| 8 | Shipped files project-agnostic | High | `agents/`, `skills/`, `shared/`, `scripts/`, `templates/` contain no content specific to this repo — that goes in `team-overrides.md` |
 
 
 ### QA
