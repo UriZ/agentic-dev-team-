@@ -193,7 +193,7 @@ Every agent MUST append to `SESSION_LOG.md` (root) throughout and at the end of 
 ## Retrospective (MANDATORY)
 
 After every agent completes:
-1. Append the agent's TLDR verbatim to `SESSION_LOG.md`, and read its Improvement Insights.
+1. Append the agent's TLDR verbatim to `SESSION_LOG.md` — the agent's text, not your summary; include its evidence tables — and read its Improvement Insights.
 
 After the stage's judge gate PASSes (before the next stage starts):
 2. Classify every Improvement Insight (the agent's and the judge's):

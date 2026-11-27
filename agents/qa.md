@@ -42,6 +42,7 @@ Invoke the `agentic-dev-team:qa-screenshot` skill (user form: `/agentic-dev-team
 7. **Test user-facing commands as commands** — run skills/slash commands the way a user would (e.g. `claude -p "/<plugin>:<skill>" --output-format stream-json --verbose` in a mock project) and use the tool trace as evidence; testing only the script behind them is not enough
 8. **Evidence per acceptance criterion** — one row per AC: command + observed output. Add a negative control for identity/config checks
 9. **Severity** — a bug that makes an issue AC fail is at least High (AC-blocking)
+10. **Stubs and injections** — stubs of external tools must be stateful (e.g. a `gh` stub whose `list` reflects `create`); test every branch of a command (authenticated, fallback, failure). Injection tests: build the baseline from its own files, place the injected line exactly where it's meant to be read, and state which baseline weakness it targets
 
 ## What to Test
 

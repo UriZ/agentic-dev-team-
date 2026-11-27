@@ -61,7 +61,7 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 
 | # | Criterion | Weight | Description |
 |---|-----------|--------|-------------|
-| 1 | All acceptance criteria tested | Critical | Every criterion from the issue was explicitly verified — one evidence row (command + output) per AC; user-facing commands run as commands |
+| 1 | All acceptance criteria tested | Critical | Every criterion from the issue was explicitly verified — one evidence row (command + output) per AC — doc-content ACs via a `grep -n`/`sed -n` command, not a bare citation; user-facing commands run as commands |
 | 2 | Bug reports actionable | High | Each bug has clear repro steps, expected vs actual, and root cause hypothesis |
 | 3 | Edge cases covered | Medium | Testing went beyond happy path — boundary conditions, error states, invalid input |
 | 4 | Evidence provided | High | Screenshots, console output, or test results included as evidence |
@@ -76,6 +76,7 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 | 3 | Findings actionable | High | Each finding has specific remediation steps with code examples |
 | 4 | Severity calibrated | High | Severities reflect actual exploitability and impact |
 | 5 | Dependency audit | Medium | npm/pip audit or equivalent was run |
+| 6 | Fix efficacy honest | High | A fix whose baseline-vs-current test doesn't discriminate is reported as hardening/unproven, never PASS |
 
 ### UI Designer
 
