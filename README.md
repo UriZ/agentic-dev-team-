@@ -19,8 +19,7 @@ Add to the project's `.claude/settings.json`:
 {
   "extraKnownMarketplaces": {
     "agentic-dev-team": {
-      "source": { "source": "github", "repo": "UriZ/agentic-dev-team-" },
-      "autoUpdate": true
+      "source": { "source": "github", "repo": "UriZ/agentic-dev-team-" }
     }
   },
   "enabledPlugins": { "agentic-dev-team@agentic-dev-team": true },
@@ -56,6 +55,10 @@ The approver defaults to the GitHub owner of `origin`. Permissions belong in you
 ## Using the team
 
 Talk to the TL. Optional roles (senior-developer, ui-designer, visual-qa, devops) are spawned only when needed. Judge knobs live in `criteria.md`.
+
+## Trust and updates
+
+An update is code execution: agent prompts and skills run with your session's tools. `autoUpdate: true` (opt-in; add it next to `source` in the marketplace entry) means trusting every commit to the marketplace's default branch. Prefer a manual update after reading the diff, or pin the marketplace to a tag or branch with `ref`: `"source": { "source": "github", "repo": "UriZ/agentic-dev-team-", "ref": "v1.0.0" }` (also accepted on `"source": "git"`; CLI form `owner/repo#ref`). Tags can be moved by whoever controls the repo, so read the diff either way. `ref` was verified empirically (Claude Code's settings validation type-checks it, and `marketplace add owner/repo#ref` clones that ref); a `sha` field is not recognised for marketplace sources, so it is not documented.
 
 ## Updating
 
