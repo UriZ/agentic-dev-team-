@@ -29,8 +29,8 @@ SESSION_LOG.md               — Activity log template (missile-project format)
       SKILL.md
       scripts/qa-screenshot.js
 docs/
-  index.html                 — Interactive walkthrough, served at GitHub Pages
-  pipeline.svg               — Animated pipeline diagram, embedded in this README
+  index.html                 — Interactive pipeline walkthrough
+  pipeline.svg               — Pipeline diagram
 ```
 
 ## How to Use
@@ -92,30 +92,12 @@ Add project-specific tool permissions (e.g., `pnpm`, `turbo`, `python`, etc.) to
 
 [![L'Atelier — one task, end to end](docs/pipeline.svg)](https://uriz.github.io/agentic-dev-team-/)
 
-One task traced end to end, including a judge gate failing and sending the work back.
-The diagram above animates here in the README.
-
-**[Open the interactive version &rarr;](https://uriz.github.io/agentic-dev-team-/)** —
-click any stage or gate to read what happens there. GitHub cannot run HTML inside a
-README, so the live page is served from GitHub Pages; the source is
-[`docs/index.html`](docs/index.html), a single self-contained file with no build step.
-
-```
-high-level design -> breakdown -> [detailed design] -> code -> PR -> QA -> ship
-   architect          team lead      architect          dev     sr dev  qa    you
-   (with you)         (with you)     (only if needed)
-
-        ^                 ^                ^            ^       ^      ^
-        '----------- optional judge gate between any two stages ------'
-```
-
 You settle the high-level design with the architect and the breakdown with the TL.
-Detailed design only happens when a task needs it — small or obvious work goes straight
-to code. Judges are optional: drop one between any two stages and it scores the work
-against the task's acceptance criteria and that role's bar in `criteria.md`. A FAIL sends
-the work back to whoever caused it.
-
-GitHub holds the state throughout — every stage reads the issue and writes back to it.
+Detailed design only happens when a task needs it — small or obvious work goes straight to
+code. Judges are optional: drop one between any two stages and it scores the work against
+the task's acceptance criteria and that role's bar in `criteria.md`. A FAIL sends the work
+back to whoever caused it. GitHub holds the state throughout — every stage reads the issue
+and writes back to it.
 
 ## Key Concepts
 
