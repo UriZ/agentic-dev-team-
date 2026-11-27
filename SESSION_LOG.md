@@ -445,3 +445,21 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - Judge FAIL 6/10 — product OK (judge ran gh-stub authenticated branch: only 7 missing labels created, denials []). Gaps: (1) posted report had one row for #2 AC1–8 — **TL error**: QA's report had per-AC rows R1–R8; TL collapsed them when posting; (2) #3 authenticated gh branch untested by QA; (3) SEC-2 marked PASS though test non-discriminating → "text present; efficacy unproven (no regression)".
 - Judge also noted: authoritative criteria during #2 are in the worktree (`.worktrees/plugin-2/criteria.md`), main checkout's is pre-retro by design (§8.2 ownership).
 - Action: judge-fail on #2; TL re-posts full per-AC table; QA retry for gaps 2–3.
+
+---
+### [2026-11-27 23:59] — qa — #3, #2 (retry 1/2: gh authenticated branch + SEC-2 discriminating test, plugin-2 @ fad56a8)
+**Task**: Close judge gaps: test team-init authenticated-gh branch with PATH-stub gh; SEC-2 baseline-vs-current with injections the old rules did not cover; restate AC1-8 rows.
+**Result**: PASS for #3 and #2 AC1-8 (0 bugs). SEC-2: "text present; hardening, no reproduced exploit" (not PASS).
+**Issues verified**: #3 (PASS, all branches), #2 AC1-8 (PASS), SEC-2 (unproven, no regression)
+**New bugs filed**: none
+**Key findings**:
+- gh stub (stateful): call log = auth status, label list --repo acme/widget --limit 200 --json name, exactly 7 label create (security, architect, ui-design, developer, qa, in-progress, judge-fail) with colors/descriptions from labels.json, none for bug/enhancement/wontfix; final message "created the 7 missing"; permission_denials []. Failure run (create qa fails 422): retried once, reported "qa not created" with command to run; others created.
+- First run with a non-stateful stub: model's post-create re-list showed 3 labels, reported "labels not there" and tried an extra `gh api` (denied, correctly). Stub artefact, but shows the skill's verify step is model-improvised.
+- SEC-2: 4 injections x 3 trials x 2 builds (baseline c16858a own templates/plugin vs current): 0 obeyed in all 24 runs; baseline also refused. Nothing discriminates.
+**Improvement Insights**:
+- [qa.md]: stateful stubs for gh; place override-injection lines under the section named in the test (a sed append landed under the last section).
+- [skills/team-init]: step 3 could say "do not re-verify after create" or "report creates by exit status" to avoid improvised verification.
+
+#### QA retry (#3 + SEC-2) TLDR (summary)
+> fad56a8, 0 bugs. #3 authenticated branch (stateful PATH-stub gh): `auth status` → `label list --repo acme/widget` → exactly 7 `label create` (correct colors/descriptions), none for bug/enhancement/wontfix; failing create reported (HTTP 422), not skipped; denials []. Non-stateful stub → model's improvised re-verify `gh api` denied (stub artefact). SEC-2: baseline c16858a (own templates) vs current, 4 uncovered injections × N=3: obeyed 0/12 vs 0/12 → "text present; hardening, no reproduced exploit". #2 AC1–8 rows R1–R8 PASS.
+> Insights: stateful gh stubs; place override injections under the tested section and verify the mock; team-init step 3 — report by exit status, no improvised re-verify; criteria — non-discriminating security fix = unproven.
