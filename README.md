@@ -28,6 +28,9 @@ SESSION_LOG.md               — Activity log template (missile-project format)
     qa-screenshot/           — Puppeteer screenshot skill for QA agents
       SKILL.md
       scripts/qa-screenshot.js
+docs/
+  pipeline.html              — Animated walkthrough of the pipeline (self-contained)
+  pipeline-preview.png       — Static preview of the above, for this README
 ```
 
 ## How to Use
@@ -86,6 +89,14 @@ Delete any agent files from `.claude/agents/` that aren't relevant to your proje
 Add project-specific tool permissions (e.g., `pnpm`, `turbo`, `python`, etc.) to the allow list.
 
 ## Pipeline
+
+**[Open the animated walkthrough &rarr;](docs/pipeline.html)** — one task traced end to end,
+including a judge gate failing and sending the work back. Self-contained HTML, no build step.
+
+[![L'Atelier — the pipeline, end to end](docs/pipeline-preview.png)](docs/pipeline.html)
+
+> GitHub renders the image above but will not run the animation. Open `docs/pipeline.html`
+> locally, or publish `docs/` with GitHub Pages and link the hosted page.
 
 ```
 Feature request

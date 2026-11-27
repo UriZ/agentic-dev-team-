@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’Atelier — how the workshop runs</title>
+<meta name="description" content="L’Atelier — a team of specialised agents. Design with the architect, priorities and breakdown with the team lead, then every task runs design → code → PR → QA. State lives on GitHub.">
+<style>
+  :root{
+    --bg:#070b16; --bg2:#0c1222; --panel:#111a2e; --line:#1e293b;
+    --ink:#e8eefc; --dim:#8da2c7; --dimmer:#5b6e92;
+    --tl:#cbd5e1; --architect:#a78bfa; --developer:#34d399; --review:#22d3ee;
+    --judge:#fbbf24; --qa:#60a5fa; --done:#4ade80; --fail:#f87171;
+    --sand:#cbb892;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(1100px 560px at 50% -10%,#14203c 0%,var(--bg) 62%) no-repeat,var(--bg);
+    color:var(--ink);
+    font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 72px}
+
+  /* ---------- header + mark ---------- */
+  header{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .mark{width:158px;height:101px;flex:none}
+  h1{font-size:23px;font-weight:700;letter-spacing:-.015em;line-height:1.1;margin:0}
+  h1 small{display:block;font-size:12.5px;font-weight:500;color:var(--dim);letter-spacing:.04em;margin-top:4px;font-style:italic}
+
+  /* atelier mark — noir: silhouettes under a lamp, rim-lit in role colour */
+  .mk-glow{animation:mkGlow 3.4s ease-in-out infinite}
+  @keyframes mkGlow{0%,100%{opacity:.3}50%{opacity:.85}}
+
+  .mk-body{transform-box:fill-box;transform-origin:bottom center;animation:mkLean 4.8s ease-in-out infinite}
+  .mk-body.b2{animation-duration:5.6s;animation-delay:-1.7s}
+  .mk-body.b3{animation-duration:4.2s;animation-delay:-3.1s}
+  @keyframes mkLean{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+
+  .mk-hand{transform-box:fill-box;transform-origin:top center;animation:mkReach 1.15s ease-in-out infinite alternate}
+  .mk-hand.h2{animation-duration:1.45s;animation-delay:-.4s}
+  .mk-hand.h3{animation-duration:.92s;animation-delay:-.8s}
+  @keyframes mkReach{from{transform:rotate(-11deg)}to{transform:rotate(12deg)}}
+
+  .mk-task{animation:mkRide 4.6s linear infinite}
+  .mk-task.t2{animation-delay:-1.53s}
+  .mk-task.t3{animation-delay:-3.06s}
+  @keyframes mkRide{from{transform:translateX(-24px)}to{transform:translateX(168px)}}
+
+  .mk-roll{animation:mkRoll 1.6s linear infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes mkRoll{to{transform:rotate(360deg)}}
+  .mk-belt{stroke-dasharray:5 6;animation:mkBelt 1s linear infinite}
+  @keyframes mkBelt{to{stroke-dashoffset:-11}}
+
+  /* ---------- tldr ---------- */
+  .tldr{margin:24px 0 8px;padding:19px 22px;border:1px solid var(--line);border-radius:var(--radius);
+        background:linear-gradient(180deg,#101a30,#0c1324)}
+  .tldr .kicker{margin:13px 0 0;font-size:15px;font-weight:650;color:var(--sand);letter-spacing:.01em}
+  .tldr p{margin:0;font-size:16.5px;line-height:1.62;color:#dbe6fb}
+  .tldr b{color:#fff}
+  .rules{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+  .rule{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#0b1222;color:var(--dim)}
+  .rule b{color:var(--ink);font-weight:600}
+
+  /* ---------- controls ---------- */
+  .bar{display:flex;align-items:center;gap:9px;margin:30px 0 16px;flex-wrap:wrap}
+  .bar h2{margin:0;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--dimmer);flex:1 1 auto;font-weight:600}
+  button{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:#15203a;
+         border:1px solid var(--line);border-radius:9px;padding:7px 13px;cursor:pointer}
+  button:hover{background:#1b2946;border-color:#2d3f63}
+
+  /* ---------- the flow ---------- */
+  .stage{position:relative}
+  .flow{display:flex;align-items:stretch;position:relative;z-index:1}
+
+  .node{
+    flex:1 1 0;min-width:0;position:relative;text-align:left;
+    border:1px solid var(--line);border-radius:12px;background:var(--panel);
+    padding:12px 12px 13px;cursor:pointer;color:inherit;
+    transition:transform .3s cubic-bezier(.3,1.3,.5,1),border-color .3s,box-shadow .3s,background .3s;
+  }
+  .node::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;
+                border-radius:0 3px 3px 0;background:var(--c);opacity:.5;transition:opacity .3s}
+  .node .num{position:absolute;top:-9px;left:11px;width:19px;height:19px;border-radius:6px;
+             background:#0c1324;border:1px solid var(--line);color:var(--dimmer);
+             font-size:10.5px;font-weight:700;display:grid;place-items:center}
+  .node .who{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--c);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node .what{font-size:14.5px;min-height:2.6em;font-weight:650;margin-top:3px;letter-spacing:-.01em}
+  .node .out{font-size:11.5px;color:var(--dimmer);margin-top:5px}
+  .node.on{transform:translateY(-4px);border-color:var(--c);background:#16233d;
+           box-shadow:0 0 0 1px var(--c),0 16px 36px -16px var(--c)}
+  .node.on::before{opacity:1}
+  .node.visited:not(.on){border-color:#2b3b5c}
+  .node.opt{border-style:dashed}
+  .node:focus-visible{outline:2px solid var(--qa);outline-offset:3px}
+
+  /* optional judge gate, sitting between two stages */
+  .gate{flex:0 0 46px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;
+        background:none;border:0;padding:0}
+  .gate .rail{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#223152;transition:background .3s}
+  .gate .dia{position:relative;width:17px;height:17px;transform:rotate(45deg);
+             border:1.5px dashed #7a6530;border-radius:3px;background:#141a2b;
+             transition:transform .35s cubic-bezier(.3,1.5,.5,1),border-color .3s,background .3s,box-shadow .3s}
+  .gate.on .dia{border-style:solid;border-color:var(--judge);background:#2a2008;
+                box-shadow:0 0 0 1px var(--judge),0 0 22px -4px var(--judge);transform:rotate(45deg) scale(1.3)}
+  .gate.fail .dia{border-color:var(--fail);background:#2e0f12;box-shadow:0 0 0 1px var(--fail),0 0 22px -4px var(--fail)}
+  .gate.passed .dia{border-style:solid;border-color:#2c6b45;background:#0b2a1b}
+  .gate.on .rail{background:var(--judge)}
+  .gate.fail .rail{background:var(--fail)}
+  .gate:focus-visible{outline:2px solid var(--judge);outline-offset:2px;border-radius:8px}
+  .gate .stamp{position:absolute;top:calc(50% + 16px);left:50%;transform:translateX(-50%) scale(.6);opacity:0;
+               font:800 9px/1 ui-sans-serif,sans-serif;letter-spacing:.12em;padding:4px 7px;border-radius:5px;
+               white-space:nowrap;transition:opacity .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+  .gate .stamp.pass{background:#07371f;color:#6ee7a0;border:1px solid #11643a}
+  .gate .stamp.fail{background:#3a1114;color:#fca5a5;border:1px solid #6d2127}
+  .gate .stamp.show{opacity:1;transform:translateX(-50%) scale(1)}
+
+  /* travelling task */
+  .token{
+    position:absolute;top:0;left:0;z-index:3;width:max-content;max-width:250px;pointer-events:none;
+    border-radius:10px;border-left:3px solid var(--c);padding:7px 10px;background:#eef3ff;color:#0a1020;
+    box-shadow:0 14px 32px -10px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.3);
+    transition:transform .55s cubic-bezier(.5,.02,.25,1);font-size:11px;
+  }
+  .token .tt{font-weight:800;font-size:12px}
+  .token .tt b{color:#4338ca}
+  .token.back{transition-timing-function:cubic-bezier(.6,-0.3,.35,1.3)}
+
+  /* ---------- the issue: where state actually lives ---------- */
+  .ledger{margin-top:30px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg2);overflow:hidden}
+  .ledger .lhead{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);
+                 background:#101a30;flex-wrap:wrap}
+  .ledger .lhead .gh{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dimmer);font-weight:700}
+  .ledger .lhead .ttl{font-weight:650;font-size:14.5px}
+  .ledger .lhead .ttl b{color:var(--architect)}
+  .ledger .lhead .count{margin-left:auto;font-size:11.5px;color:var(--dimmer)}
+  .lbody{display:grid;grid-template-columns:auto 1fr;min-height:124px}
+  .lbody .side{background:linear-gradient(180deg,#121c33,#0b1223);padding:16px 18px;border-right:1px solid var(--line);
+               display:flex;flex-direction:column;gap:3px;min-width:160px}
+  .lbody .step{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dimmer)}
+  .lbody .agent{font-size:17px;font-weight:750;color:var(--c)}
+  .lbody .kind{font-size:11px;color:var(--dim)}
+  .lbody .main{padding:16px 18px}
+  .lbody h3{margin:0 0 6px;font-size:16.5px;font-weight:650;letter-spacing:-.01em}
+  .lbody p{margin:0;color:#c6d4ef;font-size:14.5px}
+  .meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .meta .mk{font-size:11.5px;color:var(--dimmer);margin-right:2px}
+  .chip{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#1a2742;color:#8fa8d6;
+        border:1px solid #243457;animation:chipin .35s cubic-bezier(.2,1.5,.4,1)}
+  .chip.hot{background:#2a2108;color:#f4ca6a;border-color:#5a4318}
+  .chip.bad{background:#2e1013;color:#f4a0a0;border-color:#6d2127}
+  .chip.ok{background:#0b2a1b;color:#79e0a6;border-color:#1d5c3b}
+  @keyframes chipin{from{opacity:0;transform:translateY(-4px) scale(.9)}to{opacity:1;transform:none}}
+  .note{margin-top:11px;font-size:13px;color:#fca5a5;border-left:2px solid var(--fail);padding-left:10px}
+  .ticker{height:3px;background:#16213a;border-radius:3px;overflow:hidden;margin-top:14px}
+  .ticker i{display:block;height:100%;background:var(--c);width:0}
+
+
+  /* ---------- responsive: one row, or one column ---------- */
+  @media (max-width:1180px){
+    .flow{flex-direction:column}
+    .node{flex:none}
+    .gate{flex:none;height:42px;width:100%}
+    .gate .rail{left:50%;right:auto;top:0;bottom:0;height:auto;width:2px;margin:0 0 0 -1px}
+    .gate .stamp{top:50%;left:calc(50% + 16px);transform:translateY(-50%) scale(.6)}
+    .gate .stamp.show{transform:translateY(-50%) scale(1)}
+    .token{display:none}
+  }
+  @media (max-width:620px){
+    .lbody{grid-template-columns:1fr}
+    .lbody .side{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:baseline;gap:10px}
+    .tldr p{font-size:15px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="mark" viewBox="0 0 160 102" role="img" aria-label="L’Atelier: three figures working tasks along a conveyor under a lamp">
+      <defs>
+        <radialGradient id="mkLamp"><stop offset="0" stop-color="#fbbf24" stop-opacity=".5"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse class="mk-glow" cx="80" cy="50" rx="62" ry="34" fill="url(#mkLamp)"/>
+
+      <g class="mk-body">
+        <circle cx="30" cy="31" r="7.2" fill="#161d2e"/><path d="M22 67 Q22 46 30 41 Q38 46 38 67 Z" fill="#161d2e"/>
+        <path d="M23.4 66 Q23.4 46.6 30 42.2" stroke="#a78bfa" stroke-width="1.5" fill="none"/>
+        <path d="M26.4 27 A 7.2 7.2 0 0 1 33 27.6" stroke="#a78bfa" stroke-width="1.4" fill="none"/>
+        <g class="mk-hand">
+          <path d="M36 47 L44.5 61.5" stroke="#161d2e" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          <path d="M36 47 L44.5 61.5" stroke="#a78bfa" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <circle cx="45.5" cy="62.5" r="3" fill="#161d2e" stroke="#a78bfa" stroke-width="1.2"/>
+        </g>
+      </g>
+
+      <g class="mk-body b2">
+        <circle cx="76" cy="28" r="7.8" fill="#161d2e"/><path d="M67 67 Q67 43 76 38 Q85 43 85 67 Z" fill="#161d2e"/>
+        <path d="M68.5 66 Q68.5 43.6 76 39.2" stroke="#34d399" stroke-width="1.5" fill="none"/>
+        <path d="M72.2 23.6 A 7.8 7.8 0 0 1 79.4 24.3" stroke="#34d399" stroke-width="1.4" fill="none"/>
+        <g class="mk-hand h2">
+          <path d="M83 44 L91.5 59.5" stroke="#161d2e" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          <path d="M83 44 L91.5 59.5" stroke="#34d399" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <circle cx="92.5" cy="60.5" r="3.2" fill="#161d2e" stroke="#34d399" stroke-width="1.2"/>
+        </g>
+      </g>
+
+      <g class="mk-body b3">
+        <circle cx="122" cy="32" r="7.2" fill="#161d2e"/><path d="M114 67 Q114 47 122 42 Q130 47 130 67 Z" fill="#161d2e"/>
+        <path d="M115.4 66 Q115.4 47.6 122 43.2" stroke="#fbbf24" stroke-width="1.5" fill="none"/>
+        <path d="M118.4 28 A 7.2 7.2 0 0 1 125 28.6" stroke="#fbbf24" stroke-width="1.4" fill="none"/>
+        <g class="mk-hand h3">
+          <path d="M128 48 L136.5 62" stroke="#161d2e" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          <path d="M128 48 L136.5 62" stroke="#fbbf24" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <circle cx="137.5" cy="63" r="3" fill="#161d2e" stroke="#fbbf24" stroke-width="1.2"/>
+        </g>
+      </g>
+
+      <line x1="4" y1="70" x2="156" y2="70" stroke="#cbb892" stroke-width="1.8" stroke-linecap="round"/>
+      <line class="mk-belt" x1="4" y1="74.5" x2="156" y2="74.5" stroke="#3b465e" stroke-width="1.3"/>
+      <circle class="mk-roll" cx="20" cy="83" r="5.5" fill="none" stroke="#3b465e" stroke-width="1.3"/>
+      <circle class="mk-roll" cx="80" cy="83" r="5.5" fill="none" stroke="#3b465e" stroke-width="1.3"/>
+      <circle class="mk-roll" cx="140" cy="83" r="5.5" fill="none" stroke="#3b465e" stroke-width="1.3"/>
+
+      <g class="mk-task"><g transform="translate(0,58)">
+        <rect width="14" height="11" rx="2" fill="#101827" stroke="#46587f" stroke-width="1.2"/></g></g>
+      <g class="mk-task t2"><g transform="translate(0,58)">
+        <rect width="14" height="11" rx="2" fill="#101827" stroke="#8ab4f8" stroke-width="1.2"/>
+        <line x1="3" y1="5.5" x2="11" y2="5.5" stroke="#8ab4f8" stroke-width="1.1"/></g></g>
+      <g class="mk-task t3"><g transform="translate(0,58)">
+        <rect width="14" height="11" rx="2" fill="#06281b" stroke="#4ade80" stroke-width="1.2"/>
+        <path d="M3.5 6 L6 8.5 L10.5 3.5" stroke="#4ade80" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+    </svg>
+
+    <h1>L’Atelier
+      <small>software factory comme il faut</small>
+    </h1>
+  </header>
+
+  <section class="tldr">
+    <p>
+      A specialised team of agents. You work with the TL to stay involved exactly
+      where you choose — priorities, design, what ships. Every task goes through the same
+      pipeline. GitHub holds the state, so the work never lives in an agent's head.
+      Judges are optional graders you can place between any two stages.
+    </p>
+    <p class="kicker">Efficiency, without losing control.</p>
+    <div class="rules">
+      <span class="rule"><b>Specialised agents</b></span>
+      <span class="rule"><b>You choose</b> where to engage</span>
+      <span class="rule"><b>One pipeline</b> per task</span>
+      <span class="rule"><b>GitHub</b> holds the state</span>
+      <span class="rule"><b>Judges</b> optional</span>
+    </div>
+  </section>
+
+  <div class="bar">
+    <h2>One task, end to end</h2>
+</div>
+
+  <div class="stage" id="stage">
+    <div class="flow" id="flow"></div>
+    <div class="token" id="token"><div class="tt"><b>#42</b> Add login rate limiting</div></div>
+  </div>
+
+  <div class="ledger">
+    <div class="lhead">
+      <span class="gh">GitHub</span>
+      <span class="ttl"><b>#42</b> Add login rate limiting</span>
+      <span class="count" id="lCount">1 comment</span>
+    </div>
+    <div class="lbody" id="lbody">
+      <div class="side">
+        <div class="step" id="dStep">Stage 1 of 6</div>
+        <div class="agent" id="dAgent">team lead</div>
+        <div class="kind" id="dKind">with you</div>
+      </div>
+      <div class="main">
+        <h3 id="dTitle">Breakdown</h3>
+        <p id="dSays">&nbsp;</p>
+        <div class="meta"><span class="mk">labels</span><span id="dLabels"></span></div>
+        <div class="note" id="dNote" hidden></div>
+        <div class="ticker"><i id="dTick"></i></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STAGES = [
+    { who:"architect", kind:"with you", c:"--architect", title:"High-level design", out:"Shape + boundaries",
+      says:"It starts here. You and the architect agree the shape of the thing — modules, interfaces, what it is and is not.",
+      labels:[["enhancement",""],["architect","hot"]] },
+
+    { who:"team lead", kind:"with you", c:"--tl", title:"Breakdown", out:"Tasks + criteria",
+      says:"You work with the TL to split that design into discrete tasks and agree what comes first. Each task becomes an issue carrying the criteria it will be measured against.",
+      labels:[["enhancement",""],["architect","hot"]] },
+
+    { who:"architect", kind:"only if needed", c:"--architect", title:"Detailed design", out:"Spec on the issue", opt:true,
+      says:"Only when a task needs it. Small or obvious work skips straight to code; anything with real design risk gets a spec first.",
+      labels:[["enhancement",""],["architect","hot"],["in-progress",""]] },
+
+    { who:"developer", kind:"agent", c:"--developer", title:"Code", out:"Branch + tests",
+      says:"The developer implements in small commits. Code and tests land together — no tests, no PR.",
+      labels:[["enhancement",""],["developer","hot"],["in-progress",""]] },
+
+    { who:"senior dev", kind:"agent", c:"--review", title:"PR", out:"Reviewed pull request",
+      says:"The pull request gets reviewed, and whatever must change is cleared before it moves on.",
+      labels:[["enhancement",""],["developer","hot"]] },
+
+    { who:"qa", kind:"agent", c:"--qa", title:"QA", out:"Test report + bugs",
+      says:"QA tests the running thing — happy path, edges, regressions. Anything broken becomes its own issue.",
+      labels:[["enhancement",""],["qa","hot"],["in-progress",""]] },
+
+    { who:"you", kind:"human", c:"--done", title:"Ship", out:"Merged → closed",
+      says:"The TL brings it back to you. Nothing is merged, pushed or deployed without an explicit yes.",
+      labels:[["closed","ok"]] }
+  ];
+
+  // gate k sits between stage k and stage k+1 — all optional
+  var GATES = [
+    { q:"Is the high-level design coherent, and are the boundaries real?" },
+    { q:"Are the tasks well-formed and the criteria testable?" },
+    { q:"Is the spec complete, scoped and unambiguous?" },
+    { q:"Does it match the design? Does it build? Do the tests pass?" },
+    { q:"Were the review findings actually resolved?" },
+    { q:"Is the coverage real? Are the bug reports reproducible?" }
+  ];
+
+  // k:"s" = arrive at a stage, k:"g" = an optional gate evaluates
+  var SCRIPT = [
+    {k:"s", i:0},
+    {k:"g", i:0, v:"pass"},
+    {k:"s", i:1},
+    {k:"g", i:1, v:"pass"},
+    {k:"s", i:2},
+    {k:"g", i:2, v:"pass"},
+    {k:"s", i:3},
+    {k:"g", i:3, v:"pass"},
+    {k:"s", i:4},
+    {k:"g", i:4, v:"fail", why:"Rate limiter still has no unit tests, and the spec asked for them. Straight back to the developer with the specific gap."},
+    {k:"s", i:3, rework:true},
+    {k:"g", i:3, v:"pass"},
+    {k:"s", i:4},
+    {k:"g", i:4, v:"pass"},
+    {k:"s", i:5},
+    {k:"g", i:5, v:"pass"},
+    {k:"s", i:6}
+  ];
+
+  var DWELL_S = 2000, DWELL_G = 1150, TRAVEL = 560;
+
+  var flow  = document.getElementById("flow"),
+      stage = document.getElementById("stage"),
+      token = document.getElementById("token"),
+      el = {
+        step:document.getElementById("dStep"), agent:document.getElementById("dAgent"),
+        kind:document.getElementById("dKind"), title:document.getElementById("dTitle"),
+        says:document.getElementById("dSays"), labels:document.getElementById("dLabels"),
+        note:document.getElementById("dNote"), tick:document.getElementById("dTick"),
+        count:document.getElementById("lCount"), body:document.getElementById("lbody")
+      };
+
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var nodes = [], gates = [];
+
+  /* ---------- build: node, gate, node, gate, ... node ---------- */
+  STAGES.forEach(function(st,i){
+    if(i){
+      var g = document.createElement("button");
+      g.type = "button"; g.className = "gate";
+      g.setAttribute("aria-label","Optional judge gate between "+STAGES[i-1].title+" and "+st.title+". "+GATES[i-1].q);
+      g.innerHTML = '<span class="rail"></span><span class="dia"></span><span class="stamp"></span>';
+      g.addEventListener("click", function(){ jump(findStep("g", i-1)); });
+      flow.appendChild(g); gates.push(g);
+    }
+    var n = document.createElement("button");
+    n.type = "button"; n.className = "node" + (st.opt ? " opt" : "");
+    n.style.setProperty("--c","var("+st.c+")");
+    n.setAttribute("aria-label","Stage "+(i+1)+" of "+STAGES.length+", "+st.who+" — "+st.title+". "+st.says);
+    n.innerHTML = '<span class="num">'+(i+1)+'</span>'+
+                  '<div class="who">'+st.who+'</div>'+
+                  '<div class="what">'+st.title+'</div>'+
+                  '<div class="out">'+st.out+'</div>';
+    n.addEventListener("click", function(){ jump(findStep("s", i)); });
+    flow.appendChild(n); nodes.push(n);
+  });
+
+  function findStep(kind, idx){
+    for(var k=0;k<SCRIPT.length;k++) if(SCRIPT[k].k===kind && SCRIPT[k].i===idx) return k;
+    return -1;
+  }
+
+  /* ---------- token placement ---------- */
+  function target(){
+    var s = SCRIPT[cur];
+    return s.k === "s" ? nodes[s.i] : gates[s.i];
+  }
+  function place(instant){
+    var th = token.offsetHeight;
+    stage.style.paddingTop = (th ? th + 18 : 0) + "px";
+    if(!th) return;                                   // hidden in the column layout
+    var t = target().getBoundingClientRect(), b = stage.getBoundingClientRect();
+    if(!b.width) return;                              // not laid out yet — don't bake in zeros
+    var x = (t.left - b.left) + t.width/2 - token.offsetWidth/2;
+    x = Math.max(0, Math.min(x, b.width - token.offsetWidth));
+    var y = (t.top - b.top) - th - 12;
+    if(instant) token.style.transition = "none";
+    token.style.transform = "translate("+x+"px,"+y+"px)";
+    if(instant) requestAnimationFrame(function(){ token.style.transition = ""; });
+  }
+
+  /* ---------- render ---------- */
+  var cur = 0, timer = null, stampT = null, playing = true, rate = 1;
+
+  function render(){
+    clearTimeout(stampT);                      // a pending stamp must not land on the next step
+    var s = SCRIPT[cur];
+    var st = STAGES[s.k === "s" ? s.i : s.i + (s.v === "fail" ? 0 : 1)];
+
+    // derived state — never incrementally mutated, so jumping around can't leave stale marks
+    var seenS = {}, seenG = {};
+    for(var k=0;k<cur;k++){ var p=SCRIPT[k];
+      if(p.k==="s") seenS[p.i]=1; else if(p.v==="pass") seenG[p.i]=1; }
+
+    nodes.forEach(function(n,i){
+      var on = s.k==="s" && i===s.i;
+      n.classList.toggle("on", on);
+      n.classList.toggle("visited", !!seenS[i]);
+      if(on) n.setAttribute("aria-current","step"); else n.removeAttribute("aria-current");
+    });
+    gates.forEach(function(g,i){
+      var active = s.k==="g" && i===s.i;
+      g.classList.toggle("on", active);
+      g.classList.toggle("fail", active && s.v==="fail");
+      g.classList.toggle("passed", !!seenG[i] && !active);
+      var stamp = g.querySelector(".stamp");
+      stamp.className = "stamp" + (active ? " "+s.v : "");
+      stamp.textContent = active ? s.v.toUpperCase() : "";
+    });
+    if(s.k==="g"){
+      var stamp = gates[s.i].querySelector(".stamp");
+      stampT = setTimeout(function(){ stamp.classList.add("show"); }, 300/rate);
+    }
+
+    el.body.style.setProperty("--c", s.k==="g" ? "var(--judge)" : "var("+st.c+")");
+    if(s.k==="s"){
+      el.step.textContent  = "Stage "+(s.i+1)+" of "+STAGES.length+(s.rework?" · rework":"");
+      el.agent.textContent = st.who;
+      el.kind.textContent  = st.kind;
+      el.title.textContent = st.title;
+      el.says.textContent  = st.says;
+      renderLabels(st.labels);
+    } else {
+      el.step.textContent  = "Optional gate "+(s.i+1)+" of "+GATES.length;
+      el.agent.textContent = "judge";
+      el.kind.textContent  = "optional";
+      el.title.textContent = s.v === "fail" ? "Gate — FAIL" : "Gate — PASS";
+      el.says.textContent  = GATES[s.i].q;
+      renderLabels(s.v==="fail"
+        ? [["enhancement",""],["developer","hot"],["judge-fail","bad"]]
+        : STAGES[s.i+1].labels);
+    }
+
+    if(s.k==="g" && s.v==="fail"){ el.note.hidden = false; el.note.textContent = s.why; }
+    else if(s.rework){ el.note.hidden = false;
+      el.note.textContent = "Back from a failed gate. The developer closes the named gap, then the same gate runs again."; }
+    else el.note.hidden = true;
+
+    var c = cur + 1;
+    el.count.textContent = c + (c===1 ? " comment" : " comments");
+
+    token.classList.toggle("back", !!s.rework);
+    place(false);
+
+    el.tick.style.transition = "none"; el.tick.style.width = "0";
+    requestAnimationFrame(function(){
+      if(playing && !reduce){
+        el.tick.style.transition = "width "+(dwell()/rate)+"ms linear";
+        el.tick.style.width = "100%";
+      }
+    });
+  }
+
+  function renderLabels(list){
+    el.labels.innerHTML = list.map(function(l){
+      return '<span class="chip '+l[1]+'">'+l[0]+'</span>';
+    }).join(" ");
+  }
+
+  function dwell(){ return SCRIPT[cur].k === "s" ? DWELL_S : DWELL_G; }
+  function advance(){ cur = (cur + 1) % SCRIPT.length; render(); }
+  function schedule(){
+    clearTimeout(timer);
+    if(playing) timer = setTimeout(function(){ advance(); schedule(); }, (dwell()+TRAVEL)/rate);
+  }
+  function setPlay(on){
+    playing = on;
+    if(on) schedule(); else clearTimeout(timer);
+  }
+  var resumeT = null;
+  function jump(k){            // pause so it can be read, then pick itself back up
+    if(k < 0) return;
+    setPlay(false); cur = k; render();
+    clearTimeout(resumeT);
+    resumeT = setTimeout(function(){ setPlay(true); }, 7000);
+  }
+
+
+  // ResizeObserver also fires on first non-zero layout, which a resize listener never would
+  if(window.ResizeObserver) new ResizeObserver(function(){ place(true); }).observe(stage);
+  else addEventListener("resize", function(){ place(true); });
+
+  if(reduce) playing = false;
+  render();                              // content first, so the token measures at its real size
+  place(true);
+  setPlay(playing);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ place(true); });
+})();
+</script>
+</body>
+</html>
