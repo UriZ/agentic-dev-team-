@@ -82,3 +82,21 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 - Gap 2 (in-flight pipeline): option A — developer implements in a separate git worktree; this checkout keeps `.claude/agents/` until all gates pass; merge back at end; owner does one `--plugin-dir` smoke check after
 - No LICENSE for now
 **TL fix**: CLAUDE.md retro section aligned with tl.md (apply after gate PASS)
+
+---
+### [2026-11-27 21:00] — architect — #2 (spec v2)
+**Task**: Amend `specs/2-plugin.md` to v2 per owner decisions and judge gaps 1–3.
+**Result**: COMPLETED
+**Key decisions**:
+- Dropped `team-config.md`: tech stack/constraints/design principles + new `## Runtime / environments` (`App URL:`, `QA pages:`) in `architecture.md`; approver = `origin` owner unless `team-overrides.md` has a line `Approver: <github-username>` (regex `^Approver:\s*([A-Za-z0-9-]+)$`); quality bar stays in `criteria.md`. AC 2 mapped explicitly to these three files
+- New §8 migration: worktree `/home/user/agentic-dev-team-plugin` on branch `plugin-2`; disjoint file ownership (this checkout: SESSION_LOG/BACKLOG/specs only; worktree: everything else, incl. retro edits at new paths); pre-merge ownership + `merge-tree` checks; `merge --no-ff`; worktree removed; owner smoke check with `claude --plugin-dir .`
+- Templates pinned to `0d72312` with exact line ranges + edits (SESSION_LOG 1–24, BACKLOG 1–35+52–64, criteria + SCORE_THRESHOLD, architecture + Constraints/UI/Runtime) and diff commands as manual checks
+- Test 9 lookbehind described in words; tests 13/14–18 updated, test 20 added
+**Spec posted to**: `specs/2-plugin.md` (TL posts to issue #2)
+**Improvement Insights**:
+- [tl.md]: when an issue runs in a worktree, put the worktree path + "log to the main checkout's SESSION_LOG.md" in every agent prompt (spec §8.1 wording) — cwd resets make relative paths land in the wrong tree
+- [architect.md]: architect has no Write/Edit tools, so specs are written via Bash heredocs; add Write/Edit to tools, or state that specs are written via Bash
+
+#### Architect TLDR v2 (verbatim summary)
+> GitHub issue(s): #2. Rewrote `specs/2-plugin.md` as v2 (613 lines, "Changes since v1" at top). (A) `team-config.md` dropped everywhere; tech stack/constraints → `architecture.md` `## Tech Stack` + `### Constraints`; UI principles → `## Design Principles` `### UI / visual`; app URL/QA pages → `## Runtime / environments` (`App URL:`, `QA pages:`; empty/`TODO` = unset); approver = first `^Approver:\s*([A-Za-z0-9-]+)$` line in `team-overrides.md`, else owner from `git remote`; AC 2 mapped to `architecture.md` + `team-overrides.md` + `criteria.md`; team-init now 5 templates. (B) New §8 migration: worktree `/home/user/agentic-dev-team-plugin` on branch `plugin-2`; file ownership (main checkout: `SESSION_LOG.md`, `BACKLOG.md`, `specs/**` only; worktree: everything else; retros during #2 → worktree as `Retro:` commits); gates run on worktree with existing agents; merge via `merge-tree` pre-check + `git merge --no-ff plugin-2`, then `npm test` + `validate --strict`, remove worktree; owner smoke check with `claude --plugin-dir .`. (C) Templates pinned to `0d72312` with line ranges and listed edits; diff checks in §6. (D) auto-update timing fixed; README fallback note; §2.2 maps scratch-work + retro wording. (E) test 9 lookbehind described in words. Also: `{{GITHUB_USERNAME}}` location corrected; TL judge gates read `SCORE_THRESHOLD`; new test 20 (architecture template sections, no `team-config` mentions). Risks: worktree path permissions (`/add-dir`); ownership slips → merge conflict (caught by §8.4 checks); retro edits during #2 only reach agents after merge.
+> Improvement Insights: tl.md — for worktree issues put the worktree absolute path + "log to main checkout SESSION_LOG.md" in every agent prompt; architect.md — has no Write/Edit, add them or state specs are written via Bash; workflow — check owner design decisions against issue ACs before architect re-runs.
