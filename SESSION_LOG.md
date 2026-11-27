@@ -124,3 +124,22 @@ Activity log. Every agent appends here. TL captures TLDRs and retro notes.
 ### [2026-11-27] — TL — #2 (owner decisions, v2 gaps)
 - Worktree access: 1b — worktree inside the repo (git-ignored via `.git/info/exclude`), no owner action; architect to verify no nested agent/skill loading
 - Durability: 2a — push `claude/confident-faraday-ykdif5` now and after each stage; `plugin-2` stays local until merge
+
+---
+### [2026-11-27 22:00] — architect — #2 (spec v2.1)
+**Task**: Amend `specs/2-plugin.md` to v2.1 per owner decisions 1b/2a and judge v2 gaps 1–4.
+**Result**: COMPLETED
+**Key decisions**:
+- Worktree moved in-repo: `/home/user/agentic-dev-team-/.worktrees/plugin-2`, ignored through `.git/info/exclude` (TL step; `.git` is a protected path, so expect one permission prompt in default mode). `/add-dir` step removed
+- Verified (CLI 2.1.332, mock repo + real nested worktree, `claude -p --debug-file`): nested agents never load (they are found only by walking up from the cwd). Nested skills are skipped *because of* the exclude line: the debug log says "Skipped gitignored skills dir", and without the exclude, `nestedskill` and `.worktrees/x:rootskill` load. The worktree's `CLAUDE.md`/`.claude/CLAUDE.md` load on demand after the session reads a worktree file, even with the exclude; this is harmless because the dev notes repeat no pipeline rules (mitigation if ever needed: user-scope `claudeMdExcludes`). Searches from the main root skip `.worktrees/`, so agents must pass the worktree path to Grep/Glob
+- Durability: TL pushes `claude/confident-faraday-ykdif5` after every stage. `plugin-2` stays local until the final merge (accepted risk, §8.6). No early merge, because it would remove `.claude/agents/` before review and QA
+- §6 criteria diff fixed with `{ git show …; echo; }`; dry-run gives empty output on a correct template and fails on a template missing the final newline. §8.1–8.4 dry-run in a scratch clone at `ce5ec88` passes
+- Nits: `docs/**` is owned by neither side (and is in the §8.4 ownership check); the `mcp__github__*` server-name risk is restored; "never break the pipeline" is added to the preamble
+**Spec posted to**: `specs/2-plugin.md` (TL posts to issue #2)
+**Improvement Insights**:
+- [architect.md]: Claude Code refuses to load any CLAUDE.md under a session scratchpad path. Empirical CLAUDE.md/skill-loading tests need a mock outside the scratchpad (e.g. `mktemp -d /tmp/...`); say so in the "verify empirically" rule
+- [tl.md]: writes to `.git/info/exclude` (and anything under `.git/` or `.claude/`) are protected-path writes; list them in the upfront owner-actions request so the prompt isn't a surprise
+
+#### Architect TLDR v2.1 (summary)
+> #2. Spec amended to v2.1. (1) Worktree at `/home/user/agentic-dev-team-/.worktrees/plugin-2`, excluded via `.git/info/exclude` (TL; one protected-path prompt; fallback `.worktrees/.gitignore` = `*`). Verified with CLI 2.1.332: nested agents never load; nested skills skipped only because the dir is git-ignored (exclude is load-bearing, checked with `check-ignore`); nested `agent` setting ignored; worktree CLAUDE.md loads on demand (harmless); Grep/Glob skip `.worktrees/` → prompts pass the worktree path. (2) Main branch pushed after every stage; `plugin-2` local-only until final merge (accepted risk, §8.6). (3) criteria diff check fixed and dry-run with positive + negative cases. (4) `docs/` owned by neither side; MCP server-name risk restored; "never break the pipeline" in preamble. Unverified: QA via `claude --plugin-dir` sees both agent sets.
+> Insights: architect.md — CLAUDE.md/skill-loading experiments must use a mock outside the scratchpad; tl.md — list `.git/` writes in upfront owner-actions; criteria.md — "must print nothing" checks need a negative control.

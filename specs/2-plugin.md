@@ -1,6 +1,10 @@
-# Spec — #2 Package the team as a Claude Code plugin (v2)
+# Spec — #2 Package the team as a Claude Code plugin (v2.1)
 
 **Changes since v1**:
+- **v2.1 F (owner 1b, judge v2 gap 1)**: the worktree moves inside the repo, to `/home/user/agentic-dev-team-/.worktrees/plugin-2`, ignored through `.git/info/exclude` (untracked, no `.gitignore` edit). The `/add-dir` step is gone. Nested loading was verified with CLI 2.1.332 (§8.0): no agents and no skills load from the worktree; its `CLAUDE.md` / `.claude/CLAUDE.md` load on demand and are harmless. Affects TLDR, §5, §8.
+- **v2.1 G (owner 2a, judge v2 gap 3)**: the TL pushes `claude/confident-faraday-ykdif5` now and after every stage. `plugin-2` stays local-only until the final merge, and this is recorded as an accepted risk (TLDR, §8.6). It is not merged early, because merging removes `.claude/agents/` from this checkout before review and QA.
+- **v2.1 H (judge v2 gap 2)**: the §6 criteria diff check appends the newline that is missing at the end of `criteria.md@0d72312`, so it prints nothing. This was dry-run against a correct template and a broken one.
+- **v2.1 I (judge v2 gap 4)**: neither side edits `docs/` (§4 note 5, §5, §8.2). The v1 risk that `mcp__github__*` only matches a server named `github` is back (TLDR). The preamble now includes the "never break the pipeline" rule (§2.4). Every step in §8 names who performs it.
 - **A (owner)**: `team-config.md` removed everywhere. Tech stack, constraints and design principles live in X's `architecture.md` (architect-owned). App URL and QA pages go in a new `## Runtime / environments` section of `templates/architecture.md`. The approver defaults to the owner from `git remote get-url origin`, and an `Approver: <github-username>` line in `team-overrides.md` overrides it. The quality bar stays in `criteria.md`. Affects §2.1–2.7, §3.2, §3.4, §3.5, §4.5, §5, §6, §7.
 - **B (judge gap 2, owner option A)**: new §8 "Migration of the in-flight pipeline" (worktree, disjoint file ownership, merge, smoke check).
 - **C (judge gap 1)**: every template derived from a live file is pinned to commit `0d72312`, with exact line ranges and the edits applied on top (§3.4). Manual diff checks added in §6.
@@ -17,7 +21,7 @@
 - **TL becomes the main agent through the *project's* settings** (`"agent": "agentic-dev-team:tl"`), not through a plugin-root `settings.json`. CLI 2.1.332 reports a plugin's `agent` setting as deprecated. All pipeline rules move into `agents/tl.md`. Specialists get a shared "Project context" preamble, copied verbatim into each agent and enforced by a test.
 - **Per-project data lives in X's existing project files, at X's root.** Design data (tech stack, constraints, design principles, runtime/App URL/QA pages) goes in `architecture.md`. The quality bar and judge knobs go in `criteria.md`. Retro lessons per role, plus an optional `Approver:` line, go in `team-overrides.md`. The approver defaults to the repo owner. Nothing goes in `.claude/`: it is a protected path, so retro writes would prompt every time.
 - **`/agentic-dev-team:team-init` is a skill** (commands are the legacy format in the current docs). A zero-dependency Node script copies the 5 `templates/*` files with `COPYFILE_EXCL` (never overwrites). Labels come from `scripts/labels.json` and are created via `gh` or the GitHub MCP tools, whichever can write. The won't-fix label is `wontfix`.
-- **Versioning + migration.** `plugin.json` pins a semver `version`, and every release bumps it. X sets `autoUpdate: true` on the marketplace. The #2 implementation happens in the worktree `/home/user/agentic-dev-team-plugin` (branch `plugin-2`). This checkout keeps `.claude/agents/` until the final gate, then the branch is merged with `--no-ff` and the owner runs a `claude --plugin-dir .` smoke check (§8).
+- **Versioning + migration.** `plugin.json` pins a semver `version`, and every release bumps it. X sets `autoUpdate: true` on the marketplace. The #2 implementation happens in the in-repo worktree `/home/user/agentic-dev-team-/.worktrees/plugin-2` (branch `plugin-2`, ignored through `.git/info/exclude`). This checkout keeps `.claude/agents/` until the final gate, then the branch is merged with `--no-ff` and the owner runs a `claude --plugin-dir .` smoke check (§8).
 
 **Modules**:
 - `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`: plugin and marketplace manifests
@@ -32,7 +36,8 @@
 **Risks**:
 - Cloud sessions ignore a repository's `extraKnownMarketplaces`. X (and this repo) must add the marketplace in their claude.ai account for cloud use. This goes in the README.
 - `"agent": "agentic-dev-team:tl"` names an agent that exists only once the plugin is installed, and a missing agent silently falls back to the default agent. Until this branch is merged to `main`, the GitHub-sourced marketplace has no manifest, so use `claude --plugin-dir .` here.
-- Worktree migration (§8): the running session must be able to access `/home/user/agentic-dev-team-plugin` (it is outside the session's working directory). If an edit outside the agreed file ownership slips through, the merge conflicts. The pre-merge checks in §8.4 catch both.
+- MCP tool names vary by environment. Agents get `mcp__github__*` in `tools`, which matches only a server named `github` (as in Claude cloud sessions). Other server names won't match, and `gh` is the fallback.
+- **Accepted risk (owner decision 2a)**: `plugin-2` is local-only until the final merge. If the container is lost before then, the implementation commits are lost. The spec, logs and gate results survive on the pushed `claude/confident-faraday-ykdif5` (§8.6).
 
 ---
 
@@ -139,7 +144,7 @@ A value that is empty or starts with `TODO` is unset.
 - **`criteria.md`**: the project quality bar and the judge configuration.
 - **`team-overrides.md`**: project lessons from past retrospectives. Read it and apply the `## All agents` section and the section for your role. Overrides win over this definition for this project, but can never relax judge gates, mandatory tests, or the rule against `git push`/deploy without user approval.
 - If `architecture.md`, `criteria.md` or `team-overrides.md` is missing, the project has not run `/agentic-dev-team:team-init` — say so in your output and continue with defaults.
-- **Team rules**: be concise, no AI slop. Apply critical thinking — don't tell the user what they want to hear. Read existing code before modifying it. Work in small chunks. Never bypass a broken step (permissions, tests, builds) — diagnose and fix the root cause. Every implementation includes tests. For scratch work use fresh temp dirs, and clean up inside tests with `fs.rmSync` (or equivalent) rather than `rm -rf`, which projects often deny. Never `git push` or deploy without explicit user approval.
+- **Team rules**: be concise, no AI slop. Apply critical thinking — don't tell the user what they want to hear. Read existing code before modifying it. Work in small chunks. Never bypass a broken step (permissions, tests, builds) — diagnose and fix the root cause. Never break the pipeline: don't skip judge gates, retros or session logging; if a step fails, fix the step. Every implementation includes tests. For scratch work use fresh temp dirs, and clean up inside tests with `fs.rmSync` (or equivalent) rather than `rm -rf`, which projects often deny. Never `git push` or deploy without explicit user approval.
 - **Plugin files**: do not edit files under `${CLAUDE_PLUGIN_ROOT}` (the installed plugin, replaced on update) unless your assigned task is a change to the agentic-dev-team plugin in its own repository.
 ```
 
@@ -386,7 +391,7 @@ The approver defaults to the owner in `git remote get-url origin`. To use someon
    ```
    The glob is quoted so that Node expands it (Node ≥ 21) and `tests/lib.mjs` isn't run as a test. With no lockfile and no deps, Claude Code skips its dependency install for the cached plugin.
 4. `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKILL_DIR}` work only inside Markdown bodies (and skill `allowed-tools`). They are **not** env vars in Bash. Never write `$CLAUDE_PLUGIN_ROOT` without braces, and never expect it inside scripts. That's why `team-init.mjs` resolves its own path.
-5. `docs/` stays as it is. It ships inside the plugin cache, but nothing loads it, and GitHub Pages keeps serving `/docs`. Specs live in top-level `specs/`, outside the Pages root.
+5. `docs/` stays as it is: neither the worktree nor this checkout edits it during #2 (§8.2). It ships inside the plugin cache, but nothing loads it, and GitHub Pages keeps serving `/docs`. Specs live in top-level `specs/`, outside the Pages root.
 6. The plugin cache is read-only by intent: updates replace it. Nothing may be written there at runtime (team-init writes only to the target dir).
 7. Updates never touch X's files. New templates added in a later version reach X only when `/agentic-dev-team:team-init` is re-run, and it creates only the missing files.
 8. Add `Skill` to tools only where listed (tl, qa, visual-qa already have it; architect and senior-developer get it). `mcp__github__*` goes to all ten agents.
@@ -425,7 +430,7 @@ Remove the old "What's Inside", "How to Use" steps 1–6, and the `.claude/`-bas
 
 ## 5. Files to create/modify
 
-All paths are relative to the worktree root `/home/user/agentic-dev-team-plugin` (§8).
+All paths are relative to the worktree root `/home/user/agentic-dev-team-/.worktrees/plugin-2` (§8).
 
 | Path | Action |
 |---|---|
@@ -444,7 +449,8 @@ All paths are relative to the worktree root `/home/user/agentic-dev-team-plugin`
 | `README.md` | rewrite (§4.5) |
 | `criteria.md`, `architecture.md` | modify (§3.5) |
 | `team-overrides.md` | create via `node scripts/team-init.mjs` (§3.5) |
-| `docs/`, `specs/`, `SESSION_LOG.md`, `BACKLOG.md` | **not touched in the worktree** (§8.2) |
+| `specs/`, `SESSION_LOG.md`, `BACKLOG.md` | **not touched in the worktree** (§8.2; edited only in this checkout) |
+| `docs/` | **not touched by either side** (§4 note 5, §8.2) |
 
 ## 6. Tests and acceptance criteria
 
@@ -489,7 +495,7 @@ Manual acceptance checks (the developer reports the results in the TLDR; run the
 - Pinned templates (each must print nothing):
   - `diff <(git show 0d72312:SESSION_LOG.md | sed -n '1,24p') templates/SESSION_LOG.md`
   - `diff <(git show 0d72312:BACKLOG.md | sed -n '1,35p;52,64p') templates/BACKLOG.md`
-  - `diff <(git show 0d72312:criteria.md | sed '10a SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass' | sed 's/^{{PROJECT_QUALITY_BAR}}$/TODO: the overall quality standard for this project./') templates/criteria.md`
+  - `diff <({ git show 0d72312:criteria.md; echo; } | sed '10a SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass' | sed 's/^{{PROJECT_QUALITY_BAR}}$/TODO: the overall quality standard for this project./') templates/criteria.md`. `criteria.md@0d72312` has no newline after its last line (line 118), so the `echo` adds the one the template must end with. Dry-run in a scratch clone at `ce5ec88`: a template built by the §3.4 rules gives no output and exit 0. A template missing the final newline gives `\ No newline at end of file` and exit 1, and so does the v2 command without the `echo`.
   - `git show 0d72312:architecture.md | diff - templates/architecture.md` → only the edits listed in §3.4 (reviewed by eye)
 - README contains the §3.3 snippet, the install command, the cloud note and the fallback note, and has no `cp ` or `.claude/agents` instructions.
 
@@ -537,46 +543,81 @@ AC → design map:
 
 ## 8. Migration of the in-flight pipeline
 
-Problem: #2 moves `.claude/agents/*` and `.claude/skills/*` and rewrites `CLAUDE.md`. If that happened in this checkout (`/home/user/agentic-dev-team-`), the running TL session would lose the project agents (`architect`, `developer`, `judge`, …) that its remaining gates need. The `agentic-dev-team:*` agents only exist with `--plugin-dir` or an installed marketplace. Owner decision (option A): implement in a separate worktree, and merge only after the final gate.
+Problem: #2 moves `.claude/agents/*` and `.claude/skills/*` and rewrites `CLAUDE.md`. If that happened in this checkout (`/home/user/agentic-dev-team-`), the running TL session would lose the project agents (`architect`, `developer`, `judge`, …) that its remaining gates need. The `agentic-dev-team:*` agents only exist with `--plugin-dir` or an installed marketplace. Owner decisions: option A (implement in a separate worktree and merge only after the final gate); 1b (the worktree lives inside the repo and is git-ignored through `.git/info/exclude`, with no owner action); 2a (push `claude/confident-faraday-ykdif5` now and after every stage, and keep `plugin-2` local until the merge).
 
-### 8.1 Setup (TL, after this v2 spec passes its judge gate and the gate + retro are committed)
+Names used below: `MAIN` = `/home/user/agentic-dev-team-`, `WT` = `/home/user/agentic-dev-team-/.worktrees/plugin-2`. Commands spell out the full paths.
 
-Preconditions: `git -C /home/user/agentic-dev-team- status --porcelain` prints nothing, and the current branch is `claude/confident-faraday-ykdif5`.
+### 8.0 Verified behaviour of an in-repo worktree (CLI 2.1.332, git 2.43)
+
+Mock repo: the root had `.claude/agents/rootagent.md`, `.claude/skills/rootskill/`, and a `CLAUDE.md` containing a sentinel. A real `git worktree add .worktrees/x` on another branch had `.claude/agents/nestedagent.md`, `.claude/skills/nestedskill/`, `CLAUDE.md` and `.claude/CLAUDE.md`, each with its own sentinel, plus `notes.txt`. Each case ran `claude -p` from the mock root with `--debug-file`, then a second time after the post-move layout was committed in the worktree (`agents/`, `skills/`, `.claude-plugin/plugin.json`, `.claude/CLAUDE.md`, and a `.claude/settings.json` with `"agent": "mockplug:nestedagent"`). The mock had to live outside the session scratchpad, because Claude Code refuses to load any `CLAUDE.md` under a scratchpad path (debug log: "not loading … is in a session's scratchpad").
+
+| Check | Result |
+|---|---|
+| `git status --porcelain` in the main checkout, with `.worktrees/` in `.git/info/exclude` | empty (without the exclude line it shows `?? .worktrees/`). `git check-ignore -v` names `.git/info/exclude:N:.worktrees/`. The worktree's own `git status` is unaffected |
+| Agents at startup (`system/init` `agents` list) | `rootagent` only |
+| Agents after Reading `.worktrees/x/notes.txt` and `.worktrees/x/agents/nestedagent.md` | `rootagent` only. Project agents are found only by walking **up** from the cwd, so a nested `.claude/agents/` (before the move) or `agents/` (after the move) never loads |
+| Skills at startup | `rootskill` only |
+| Skills after Reading a worktree file, **with** the exclude line | `rootskill` only. Debug log: `[skills] Skipped gitignored skills dir: …/.worktrees/x/.claude/skills` |
+| Skills after Reading a worktree file, **without** the exclude line (control) | `nestedskill` **and** `.worktrees/x:rootskill` load. **The exclude line is what prevents nested skill loading, so it is load-bearing** |
+| Nested `.claude/settings.json` `agent` key | ignored; the session is not running as `nestedagent` |
+| `CLAUDE.md` and `.claude/CLAUDE.md` inside the worktree | not loaded at startup. **Loaded on demand**, as a system reminder, the first time the session reads a file under the worktree, and **the exclude line does not prevent it** |
+| Grep/Glob (ripgrep 'rg') | a search rooted at the main checkout skips `.worktrees/` (it is ignored). A search given the worktree path explicitly (`rg … /…/.worktrees/x`) finds the files normally |
+
+Why the on-demand `CLAUDE.md` is harmless here: before the move, the worktree's root `CLAUDE.md` is this checkout's `CLAUDE.md` at `BASE` (same rules). After the move, `.claude/CLAUDE.md` holds the plugin dev notes (§3.5). It describes the layout, `npm test`, `validate`, and the rule that shipped dirs stay project-agnostic, and it deliberately repeats no pipeline rules, so it cannot contradict this checkout's `CLAUDE.md`. It is in fact the right context for an agent editing the plugin. It loads only into the context (TL or subagent) that reads worktree files. If it ever becomes a problem, the mitigation is a `claudeMdExcludes` entry for `/home/user/agentic-dev-team-/.worktrees/**` in **user** settings (`~/.claude/settings.json`), which keeps it off the files the worktree owns. It is not applied now.
+
+### 8.1 Setup (TL, after the v2.1 spec passes its judge gate and the gate + retro are committed and pushed)
+
+Preconditions (TL): `git -C /home/user/agentic-dev-team- status --porcelain` prints nothing, and `git -C /home/user/agentic-dev-team- branch --show-current` prints `claude/confident-faraday-ykdif5`.
 
 ```bash
-git -C /home/user/agentic-dev-team- worktree add /home/user/agentic-dev-team-plugin -b plugin-2 claude/confident-faraday-ykdif5
-git -C /home/user/agentic-dev-team- rev-parse plugin-2   # record as BASE in SESSION_LOG.md
+# TL — 1. ignore the worktree dir (local, untracked; no .gitignore edit)
+grep -qxF '.worktrees/' /home/user/agentic-dev-team-/.git/info/exclude || printf '.worktrees/\n' >> /home/user/agentic-dev-team-/.git/info/exclude
+# TL — 2. create the worktree
+git -C /home/user/agentic-dev-team- worktree add /home/user/agentic-dev-team-/.worktrees/plugin-2 -b plugin-2 claude/confident-faraday-ykdif5
+git -C /home/user/agentic-dev-team- rev-parse plugin-2          # record as BASE in SESSION_LOG.md
+# TL — 3. verify; each must hold
+git -C /home/user/agentic-dev-team- status --porcelain          # must print nothing
+git -C /home/user/agentic-dev-team- check-ignore -q .worktrees/plugin-2/README.md && echo ignored   # must print "ignored"
 ```
 
-- Worktree path: `/home/user/agentic-dev-team-plugin`. Local branch: `plugin-2`. It is never pushed.
-- The worktree is outside the session's working directory. Before spawning the developer, the TL makes it accessible (`/add-dir /home/user/agentic-dev-team-plugin`, or the equivalent `--add-dir` / `permissions.additionalDirectories`) and confirms that a Read of `/home/user/agentic-dev-team-plugin/README.md` succeeds. If access is blocked, fix the access (per "never bypass problems"); don't fall back to this checkout.
-- Every agent prompt for #2 from here on states: "work only in `/home/user/agentic-dev-team-plugin`; use absolute paths; run git as `git -C /home/user/agentic-dev-team-plugin …`; run tests as `cd /home/user/agentic-dev-team-plugin && npm test`; log to `/home/user/agentic-dev-team-/SESSION_LOG.md`". The canonical spec is `/home/user/agentic-dev-team-/specs/2-plugin.md`. The worktree's copy may lag behind later amendments.
+- Step 1 writes under `.git/`, which is a Claude Code protected path. In `default` mode the write raises one permission prompt. That prompt is the permission system asking the owner, not an extra procedure step. In `auto` mode the classifier decides. If the prompt is denied, the TL stops and reports it. The TL must not skip the exclude, because without it nested skills load (§8.0). An equivalent that avoids `.git/` and was also verified in the mock (status clean, nested skills skipped): `printf '*\n' > /home/user/agentic-dev-team-/.worktrees/.gitignore` (an untracked file that ignores itself). Use it only if the owner says so.
+- No `/add-dir` or other access step: `WT` is inside the session's working directory.
+- Every agent prompt for #2 from here on states: "work only in `/home/user/agentic-dev-team-/.worktrees/plugin-2`; use absolute paths; run git as `git -C /home/user/agentic-dev-team-/.worktrees/plugin-2 …`; run tests as `cd /home/user/agentic-dev-team-/.worktrees/plugin-2 && npm test`; pass the worktree path explicitly to Grep/Glob (searches rooted at the main checkout skip `.worktrees/`); log to `/home/user/agentic-dev-team-/SESSION_LOG.md`". The canonical spec is `/home/user/agentic-dev-team-/specs/2-plugin.md`. The worktree's copy may lag behind later amendments.
+- While the worktree exists, nobody runs `git clean -x`/`-X` or `git stash -a` in `MAIN`. Those commands act on ignored files.
 
 ### 8.2 File ownership (prevents merge conflicts)
 
 The two branches edit **disjoint** file sets, so the merge can't conflict.
 
-| Edited only in this checkout (`claude/confident-faraday-ykdif5`) | Edited only in the worktree (`plugin-2`) |
-|---|---|
-| `SESSION_LOG.md`, `BACKLOG.md`, `specs/**` | everything else: `.claude/**` (agents, skills, `settings.json`, `CLAUDE.md` after the move), root `CLAUDE.md`, `criteria.md`, `architecture.md`, `README.md`, `docs/**`, and all new files from §5 |
+| Edited only in this checkout (`claude/confident-faraday-ykdif5`) | Edited only in the worktree (`plugin-2`) | Edited by neither |
+|---|---|---|
+| `SESSION_LOG.md`, `BACKLOG.md`, `specs/**` | everything else: `.claude/**` (agents, skills, `settings.json`, `CLAUDE.md` after the move), root `CLAUDE.md`, `criteria.md`, `architecture.md`, `README.md`, and all new files from §5 | `docs/**` |
+
+`.git/info/exclude` is local git state, not a tracked file, so it belongs to neither branch.
 
 Consequences:
 - The developer, senior-developer, QA, security and judge never modify `SESSION_LOG.md`, `BACKLOG.md` or `specs/**` inside the worktree. Their log entries go to `/home/user/agentic-dev-team-/SESSION_LOG.md`.
 - **Retro edits during #2**: after each gate PASS, the TL applies retro edits to agent definitions, skills, CLAUDE.md content, or `criteria.md` **in the worktree**, at the new paths (e.g. `agents/developer.md`, `.claude/CLAUDE.md`, `agents/tl.md`, `criteria.md`). Each lands as its own commit on `plugin-2` (`Retro: <summary> (#2)`), after which the TL re-runs `npm test` in the worktree. They are logged in this checkout's `SESSION_LOG.md`. The TL does **not** edit `/home/user/agentic-dev-team-/.claude/agents/*`, `.claude/skills/*`, `CLAUDE.md` or `criteria.md` in this checkout while the worktree exists. Trade-off: the running session's agents don't pick up those retro edits for the rest of #2. That is accepted, because they ship with the merge.
 - Commits in this checkout (log/backlog/spec) continue as usual.
 
-### 8.3 Gates on the worktree
+### 8.3 Stages on the worktree and pushes
 
-Code review, the developer's fixes, the judge gates, QA, security and the final judge gate all run against `/home/user/agentic-dev-team-plugin` (diff base: `BASE` from §8.1, i.e. `git -C /home/user/agentic-dev-team-plugin diff BASE..plugin-2`). The agents doing that work are the existing project agents of this checkout (`subagent_type` `architect`, `developer`, `senior-developer`, `qa`, `security`, `judge`, un-namespaced), which stay loaded because this checkout's `.claude/agents/` is untouched. QA additionally runs `claude plugin validate --strict /home/user/agentic-dev-team-plugin`, and can load the plugin with `claude --plugin-dir /home/user/agentic-dev-team-plugin` when the session supports it.
+Who does what:
+- **Developer** (then the developer that fixes code-review findings): implements §1–§7 in `WT` and commits on `plugin-2` with `git -C /home/user/agentic-dev-team-/.worktrees/plugin-2 commit …`. Never pushes.
+- **Senior-developer** (code review), **judge**, **QA**, **security**, **final judge**: review `WT` against `BASE` (`git -C /home/user/agentic-dev-team-/.worktrees/plugin-2 diff BASE..plugin-2`).
+- **TL**: spawns these as the existing project agents of this checkout (`subagent_type` `architect`, `developer`, `senior-developer`, `qa`, `security`, `judge`, un-namespaced). They stay loaded because this checkout's `.claude/agents/` is untouched, and §8.0 shows the worktree adds no agents or skills.
+- QA additionally runs `claude plugin validate --strict /home/user/agentic-dev-team-/.worktrees/plugin-2`. When the session supports it, QA can also load the plugin with `claude --plugin-dir /home/user/agentic-dev-team-/.worktrees/plugin-2` from `MAIN`, and then expects **both** the un-namespaced project agents of `MAIN` and the `agentic-dev-team:*` plugin agents (that duplication is expected until the merge).
+- **TL, after each stage's gate + retro is logged and committed in `MAIN`**: `git -C /home/user/agentic-dev-team- push origin claude/confident-faraday-ykdif5` (owner decision 2a is the standing approval for this branch only). This push carries only the log/backlog/spec commits. `plugin-2` is never pushed, and `.worktrees/` is ignored, so nothing from the worktree is included.
+- **Not done: merging `plugin-2` early** (e.g. at the end of the developer stage, to make it durable). The merge removes `.claude/agents/` from `MAIN`, and with it the agents that code review, QA, security and the final judge need. `plugin-2` stays local-only until §8.4 (§8.6).
 
 ### 8.4 Merge (TL, after the final judge gate PASSes and its retro is applied and committed on `plugin-2`)
 
 ```bash
 # 1. both trees clean
-git -C /home/user/agentic-dev-team- status --porcelain          # must be empty
-git -C /home/user/agentic-dev-team-plugin status --porcelain    # must be empty
-# 2. ownership check — each must print nothing
-git -C /home/user/agentic-dev-team- diff --name-only BASE plugin-2 -- SESSION_LOG.md BACKLOG.md specs
+git -C /home/user/agentic-dev-team- status --porcelain                         # must be empty
+git -C /home/user/agentic-dev-team-/.worktrees/plugin-2 status --porcelain     # must be empty
+# 2. ownership check — each must print nothing (the grep exits 1 when it prints nothing; that is the pass case)
+git -C /home/user/agentic-dev-team- diff --name-only BASE plugin-2 -- SESSION_LOG.md BACKLOG.md specs docs
 git -C /home/user/agentic-dev-team- diff --name-only BASE claude/confident-faraday-ykdif5 | grep -v -E '^(SESSION_LOG\.md|BACKLOG\.md|specs/)'
 # 3. conflict pre-check — must exit 0
 git -C /home/user/agentic-dev-team- merge-tree --write-tree claude/confident-faraday-ykdif5 plugin-2
@@ -585,16 +626,20 @@ git -C /home/user/agentic-dev-team- merge --no-ff plugin-2 -m "Merge plugin-2: p
 # 5. verify on the merged branch
 cd /home/user/agentic-dev-team- && npm test && claude plugin validate --strict .
 # 6. clean up
-git -C /home/user/agentic-dev-team- worktree remove /home/user/agentic-dev-team-plugin
+git -C /home/user/agentic-dev-team- worktree remove /home/user/agentic-dev-team-/.worktrees/plugin-2
 git -C /home/user/agentic-dev-team- branch -d plugin-2
+git -C /home/user/agentic-dev-team- status --porcelain                         # must be empty
+# 7. push the merged branch (owner decision 2a)
+git -C /home/user/agentic-dev-team- push origin claude/confident-faraday-ykdif5
 ```
 
+- All steps: TL. Steps 1–6 were dry-run in a scratch clone at `ce5ec88` with git 2.43: exclude append, in-repo `worktree add`, `git mv` + a `Retro:` commit in the worktree, a log commit in the main checkout, both ownership checks empty, `merge-tree` exit 0, `merge --no-ff`, `.claude/agents/` gone from the main checkout after the merge, `worktree remove`, `branch -d`, final status empty. The `.worktrees/` directory is left empty, and git doesn't show it.
 - `--no-ff` (not rebase + fast-forward), because it keeps the reviewed `plugin-2` commit SHAs intact and records the integration point in a single commit. The merge commit message ends with the session's attribution lines.
 - If step 2 or 3 fails, stop and fix it on the branch that broke ownership (move the stray change to its owning side), then repeat from step 1. Never resolve a conflict by picking a side wholesale.
-- After step 4, this checkout's `.claude/agents/` is gone, so the running session can no longer spawn project agents. Everything that needs agents (all gates and retros) must already be done. Remaining TL actions are log-only (`SESSION_LOG.md`, `BACKLOG.md` status → done (#2)).
-- No `git push` without explicit owner approval (unchanged policy).
+- After step 4, this checkout's `.claude/agents/` is gone, so the running session can no longer spawn project agents. Everything that needs agents (all gates and retros) must already be done. Remaining TL actions are log-only (`SESSION_LOG.md`, `BACKLOG.md` status → done (#2)), followed by a push under the same standing decision.
+- Pushing to `main` or tagging a release (§4.4) still needs explicit owner approval. Decision 2a covers only `claude/confident-faraday-ykdif5`.
 
-### 8.5 Owner smoke check (once, after the merge)
+### 8.5 Owner smoke check (owner, once, after the merge)
 
 From `/home/user/agentic-dev-team-`, in a fresh terminal:
 
@@ -610,4 +655,11 @@ Inside the session:
 2. Type `/agentic-dev-team:` → the completion menu lists `team-init`, `code-review`, `design-doc`, `architecture-review`, `qa-screenshot`.
 3. Ask: `Which agent are you running as, and what subagent_type would you use to spawn the architect?` → the answer identifies the session as the team lead (TL) and names `agentic-dev-team:architect`. A generic Claude Code answer means the `agent` setting silently fell back to the default: check `/plugin` for load errors.
 
-Expected noise: until the branch is merged to `main`, the GitHub-sourced `agentic-dev-team` marketplace from `.claude/settings.json` can't be fetched (there is no manifest on `main`), so Claude Code may report a marketplace/plugin load error for it. `--plugin-dir .` still supplies the plugin. Any other error fails the smoke check: open a `bug` issue referencing #2.
+Expected noise: until the branch is merged to `main`, the GitHub-sourced `agentic-dev-team` marketplace from `.claude/settings.json` can't be fetched (there is no manifest on `main`), so Claude Code may report a marketplace/plugin load error for it. `--plugin-dir .` still supplies the plugin. Any other error fails the smoke check, and the owner (or the TL, on the owner's report) opens a `bug` issue referencing #2.
+
+### 8.6 Accepted risks of the migration
+
+- **`plugin-2` is local-only until the final merge (owner decision 2a).** Losing the container (or deleting `.worktrees/`) before §8.4 loses every implementation, fix and retro commit on `plugin-2`. What survives on the pushed `claude/confident-faraday-ykdif5`: this spec, `SESSION_LOG.md` (including the gate results and the retro text), and `BACKLOG.md`, so the work can be redone from them. An early merge is not a mitigation (§8.3).
+- **Ownership slips** (an edit on the wrong side) cause a merge conflict. They are caught by the §8.4 step 2–3 checks before merging.
+- **Retro edits made during #2 don't reach the running agents** (§8.2). They ship with the merge.
+- **The exclude line is load-bearing** (§8.0): if it is removed while the worktree exists, nested skills from `WT` can load into sessions that read worktree files. The §8.1 step 3 check confirms it, and §8.4 step 1 (status empty) would also show `?? .worktrees/`.
