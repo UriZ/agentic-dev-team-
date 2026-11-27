@@ -1,92 +1,86 @@
 # Agentic Dev Team
 
-A reusable framework for running multi-agent development teams with Claude Code. Copy this repo, fill in the placeholders, and you have a fully orchestrated dev team with architect, developers, QA, security, and an independent judge agent as quality gate.
-
-## What's Inside
+A Claude Code plugin that gives a project a multi-agent dev team: team lead, architect, developers, QA, security, and an independent judge as quality gate, coordinating through GitHub issues. The agents are project-agnostic; your project keeps only its own data files. This repo is both the plugin and its marketplace.
 
 ```
-CLAUDE.md                    — Team workflow, pipeline, policies (main project instructions)
-BACKLOG.md                   — Entry point: user adds work items here, TL picks them up
-architecture.md              — Starter architecture template
-criteria.md                  — Judge evaluation criteria (project-level + per-role)
-SESSION_LOG.md               — Activity log template (missile-project format)
-.gitignore
-.claude/
-  settings.local.json        — Default permissions (safe git ops, no force push)
-  agents/
-    tl.md                    — Team Lead — orchestrates everything
-    architect.md             — System design and specs
-    developer.md             — Implementation
-    senior-developer.md      — Complex/high-risk implementation (optional)
-    qa.md                    — Testing and bug reports
-    visual-qa.md             — Screenshot-based visual QA (optional)
-    security.md              — Security audits
-    judge.md                 — Quality gate — evaluates agent output
-    ui-designer.md           — Visual design specs (optional)
-    devops.md                — Deployment and infra (optional)
-  skills/
-    qa-screenshot/           — Puppeteer screenshot skill for QA agents
-      SKILL.md
-      scripts/qa-screenshot.js
-docs/
-  index.html                 — Interactive pipeline walkthrough
-  pipeline.svg               — Pipeline diagram
+.claude-plugin/   plugin.json, marketplace.json
+agents/           tl, architect, developer, senior-developer, qa, visual-qa, security, judge, ui-designer, devops
+skills/           code-review, architecture-review, design-doc, qa-screenshot, team-init
+shared/           agent-preamble.md (embedded in every agent)
+scripts/          team-init.mjs, labels.json
+templates/        the five project files team-init copies into your project
 ```
 
-## How to Use
+## Install into a project
 
-### 1. Copy this repo to your new project
+Add to the project's `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "agentic-dev-team": {
+      "source": { "source": "github", "repo": "UriZ/agentic-dev-team-" }
+    }
+  },
+  "enabledPlugins": { "agentic-dev-team@agentic-dev-team": true },
+  "agent": "agentic-dev-team:tl"
+}
+```
+
+Trust the folder, then run once per clone:
 
 ```bash
-cp -r /path/to/agentic-dev-team/.claude /path/to/your-project/
-cp /path/to/agentic-dev-team/CLAUDE.md /path/to/your-project/
-cp /path/to/agentic-dev-team/criteria.md /path/to/your-project/
-cp /path/to/agentic-dev-team/architecture.md /path/to/your-project/
-cp /path/to/agentic-dev-team/SESSION_LOG.md /path/to/your-project/
+claude plugin install agentic-dev-team@agentic-dev-team --scope project
 ```
 
-### 2. Replace placeholders
+One-step alternative inside a session: `/plugin install agentic-dev-team --marketplace UriZ/agentic-dev-team-`.
 
-Search for `{{` across all files and fill in your project-specific values:
+Then run `/reload-plugins` and `/agentic-dev-team:team-init`. It creates the project files below (never overwriting) and the pipeline's GitHub labels.
 
-| Placeholder | Where | What to put |
-|-------------|-------|-------------|
-| `{{PROJECT_NAME}}` | CLAUDE.md | Your project name |
-| `{{PROJECT_DESCRIPTION}}` | CLAUDE.md | One-line description |
-| `{{PROJECT_CONCEPT}}` | CLAUDE.md | What the project does |
-| `{{PROJECT_STRUCTURE}}` | CLAUDE.md | High-level directory structure |
-| `{{GITHUB_REPO}}` | CLAUDE.md, all agents | `Owner/repo-name` |
-| `{{GITHUB_USERNAME}}` | CLAUDE.md | Your GitHub username |
-| `{{WORKING_DIRECTORY}}` | All agents | Absolute path to project root |
-| `{{TECH_STACK_CONSTRAINTS}}` | architect.md | Tech stack and constraints |
-| `{{DESIGN_PRINCIPLES}}` | ui-designer.md | Visual design principles |
-| `{{PROJECT_QUALITY_BAR}}` | criteria.md | Overall quality standard |
-| `{{APP_URL}}` | QA skill | Default app URL for screenshots |
+- **Cloud sessions**: add the marketplace `UriZ/agentic-dev-team-` and enable the plugin at claude.ai/customize/plugins, because cloud sessions ignore a repo's `extraKnownMarketplaces`. The `agent` setting still applies.
+- **Note**: if the plugin isn't installed or enabled, `"agent": "agentic-dev-team:tl"` silently falls back to the default Claude Code agent (no error). If the session doesn't behave as the team lead, check `/plugin` and `/agents`.
 
-### 3. Fill in architecture.md
+## Per-project files
 
-Replace the template sections with your actual architecture.
+| File | Purpose | Written by |
+|------|---------|------------|
+| `BACKLOG.md` | Work items; the entry point for the pipeline | the user and the TL |
+| `SESSION_LOG.md` | Activity log | all agents |
+| `criteria.md` | Quality bar and judge knobs (`STRICTNESS`, `GATE_MODE`, `MAX_RETRIES`, `SCORE_THRESHOLD`) | the user, plus retro edits |
+| `architecture.md` | Tech stack, constraints, design principles, `Runtime / environments` (App URL, QA pages) | the architect (the user may fill runtime values) |
+| `team-overrides.md` | Retro lessons per role and the optional `Approver:` line | TL retros (the `Approver:` line by the user) |
 
-### 4. Set up GitHub labels
+The approver defaults to the GitHub owner of `origin`. Permissions belong in your own `.claude/settings.json`; plugins can't grant them.
+
+## Using the team
+
+Talk to the TL. Optional roles (senior-developer, ui-designer, visual-qa, devops) are spawned only when needed. Judge knobs live in `criteria.md`.
+
+## Trust and updates
+
+An update is code execution: agent prompts and skills run with your session's tools. `autoUpdate: true` (opt-in; add it next to `source` in the marketplace entry) means trusting every commit to the marketplace's default branch. Prefer a manual update after reading the diff, or pin the marketplace to a tag or branch with `ref`: `"source": { "source": "github", "repo": "UriZ/agentic-dev-team-", "ref": "v1.0.0" }` (also accepted on `"source": "git"`; CLI form `owner/repo#ref`). Tags can be moved by whoever controls the repo, so read the diff either way.
+
+## Updating
+
+With `autoUpdate: true`, Claude Code checks for updates after the session's first message, with a random delay of up to ~10 minutes, then shows "Plugin updated ... Run /reload-plugins". Manually: `claude plugin marketplace update agentic-dev-team && claude plugin update agentic-dev-team@agentic-dev-team`. Your project files are never touched by updates; new templates reach you only when you re-run `/agentic-dev-team:team-init`.
+
+## Changing the team
+
+Agent definitions are never edited per project. Project lessons go in `team-overrides.md`. Team-wide changes are proposed as issues on this repo.
+
+## Migrating from the copy-based template
+
+Delete the copied `.claude/agents/` and `.claude/skills/` (otherwise you get duplicate un-namespaced agents). Remove the team sections from your CLAUDE.md. Run `/agentic-dev-team:team-init`. Move the filled placeholder values into `architecture.md`: tech stack/constraints to `## Tech Stack`, design principles to `### UI / visual`, app URL and pages to `## Runtime / environments`. Put your GitHub username in an `Approver:` line in `team-overrides.md`, only if it differs from the repo owner.
+
+## Developing this repo
 
 ```bash
-gh label create "architect" --color "7B68EE" --repo Owner/repo
-gh label create "developer" --color "2E8B57" --repo Owner/repo
-gh label create "qa" --color "4169E1" --repo Owner/repo
-gh label create "ui-design" --color "FF69B4" --repo Owner/repo
-gh label create "security" --color "DC143C" --repo Owner/repo
-gh label create "in-progress" --color "FFD700" --repo Owner/repo
-gh label create "judge-fail" --color "FF4500" --repo Owner/repo
-gh label create "won't fix" --color "808080" --repo Owner/repo
+npm test
+claude plugin validate --strict .
+claude --plugin-dir .      # try the working copy
 ```
 
-### 5. Remove optional agents you don't need
-
-Delete any agent files from `.claude/agents/` that aren't relevant to your project.
-
-### 6. Customize settings.local.json
-
-Add project-specific tool permissions (e.g., `pnpm`, `turbo`, `python`, etc.) to the allow list.
+Release: merge to `main`, bump `version` in `.claude-plugin/plugin.json`, run `claude plugin tag .`, and push the tag.
 
 ## Pipeline
 
@@ -106,11 +100,4 @@ and writes back to it.
 - **Judge as gate** — independent agent evaluates work quality, no confirmation bias from the TL
 - **Continuous self-improvement** — agents suggest improvements, TL applies them via retrospective
 - **No push without approval** — git push and deployment always require user confirmation
-
-## Customization
-
-- **Strictness**: Change `STRICTNESS` in criteria.md (low/medium/high/paranoid)
-- **Gate mode**: Change `GATE_MODE` to `advisory` to make judge non-blocking
-- **Agent models**: Change `model:` in agent frontmatter (opus for critical work, sonnet for routine)
-- **Add domain agents**: Create new `.md` files in `.claude/agents/` following the existing pattern
-- **Per-role criteria**: Edit criteria.md to add/remove/modify what the judge checks
+- **Agent models** are set in the plugin's agent frontmatter; propose changes via an issue.

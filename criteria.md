@@ -15,7 +15,9 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 
 ## Project-Level Quality Bar
 
-{{PROJECT_QUALITY_BAR}}
+- `npm test` and `claude plugin validate --strict .` pass
+- Files under agents/, skills/, shared/, scripts/, templates/ contain nothing project-specific
+- No npm dependencies
 
 <!-- Example:
 - Target quality: "Production-grade SaaS comparable to top indie products"
@@ -25,6 +27,9 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 -->
 
 ---
+
+### Final gate
+- Merge pre-checks (clean trees, file-ownership checks, conflict pre-check) pass — Critical
 
 ## Per-Role Criteria
 
@@ -47,22 +52,23 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 |---|-----------|--------|-------------|
 | 1 | Matches spec | Critical | Implementation matches the architect's spec — no deviations without justification |
 | 2 | Build passes | Critical | Code compiles/builds without errors |
-| 3 | Feature works | Critical | The implemented feature actually functions as specified |
+| 3 | Feature works | Critical | The implemented feature actually functions as specified — user-facing commands shown working as commands, with checked (not truncated) output |
 | 4 | Tests present | High | Implementation is tested (unit, integration, or manual verification documented) |
 | 5 | Code quality | Medium | Clean, readable code following project conventions |
 | 6 | No scope creep | High | Only what was specified was built — no extra features, no refactoring beyond scope |
 | 7 |less is more| High | short concise code and text. no ai slop |
+| 8 | Shipped files project-agnostic | High | `agents/`, `skills/`, `shared/`, `scripts/`, `templates/` contain no content specific to this repo — that goes in `team-overrides.md` |
 
 
 ### QA
 
 | # | Criterion | Weight | Description |
 |---|-----------|--------|-------------|
-| 1 | All acceptance criteria tested | Critical | Every criterion from the issue was explicitly verified |
+| 1 | All acceptance criteria tested | Critical | Every criterion from the issue was explicitly verified — one evidence row (command + output) per AC — doc-content ACs via a `grep -n`/`sed -n` command, not a bare citation; user-facing commands run as commands |
 | 2 | Bug reports actionable | High | Each bug has clear repro steps, expected vs actual, and root cause hypothesis |
 | 3 | Edge cases covered | Medium | Testing went beyond happy path — boundary conditions, error states, invalid input |
 | 4 | Evidence provided | High | Screenshots, console output, or test results included as evidence |
-| 5 | Severity accurate | Medium | Bug severities reflect actual impact, not inflated or deflated |
+| 5 | Severity accurate | Medium | Bug severities reflect actual impact, not inflated or deflated; AC-blocking bugs are at least High |
 
 ### Security
 
@@ -70,9 +76,10 @@ SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 |---|-----------|--------|-------------|
 | 1 | OWASP coverage | Critical | All relevant OWASP Top 10 categories were checked |
 | 2 | Secrets scan | Critical | Checked for hardcoded secrets in code AND git history |
-| 3 | Findings actionable | High | Each finding has specific remediation steps with code examples |
+| 3 | Findings actionable | High | Each finding has specific remediation steps with code examples; prompt-level fixes are marked hardening up front unless a discriminating test exists |
 | 4 | Severity calibrated | High | Severities reflect actual exploitability and impact |
 | 5 | Dependency audit | Medium | npm/pip audit or equivalent was run |
+| 6 | Fix efficacy honest | High | A fix whose baseline-vs-current test doesn't discriminate is reported as hardening/unproven, never PASS |
 
 ### UI Designer
 

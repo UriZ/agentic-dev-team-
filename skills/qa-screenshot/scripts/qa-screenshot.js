@@ -4,7 +4,7 @@
  * QA Screenshot Tool
  *
  * Takes screenshots of web app pages for visual QA.
- * Customize APP_URL and DEFAULT_PAGES for your project.
+ * Defaults: QA_URL env or http://localhost:3000, pages / and /about. Agents pass --url/--pages from the Runtime / environments section of architecture.md.
  */
 
 const APP_URL = process.env.QA_URL || 'http://localhost:3000';

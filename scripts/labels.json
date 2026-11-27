@@ -1,0 +1,12 @@
+[
+  { "name": "enhancement", "color": "a2eeef", "description": "New feature or request" },
+  { "name": "bug", "color": "d73a4a", "description": "Something isn't working" },
+  { "name": "security", "color": "DC143C", "description": "Security finding or security-related task" },
+  { "name": "architect", "color": "7B68EE", "description": "Needs architect design before implementation" },
+  { "name": "ui-design", "color": "FF69B4", "description": "Needs UI/visual design spec" },
+  { "name": "developer", "color": "2E8B57", "description": "Ready for developer implementation" },
+  { "name": "qa", "color": "4169E1", "description": "Needs QA verification" },
+  { "name": "in-progress", "color": "FFD700", "description": "Currently being worked on" },
+  { "name": "judge-fail", "color": "FF4500", "description": "Failed a judge gate, needs rework" },
+  { "name": "wontfix", "color": "ffffff", "description": "This will not be worked on" }
+]

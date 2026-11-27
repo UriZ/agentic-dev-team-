@@ -77,10 +77,10 @@ Write `architecture.md` in the project root. Structure:
 
 ### Phase 3: Critical review
 
-After the draft is written, spawn an architect subagent with the `architecture-review` skill to critically review the doc. Use:
+After the draft is written, spawn an architect subagent with the `agentic-dev-team:architecture-review` skill to critically review the doc. Use:
 
 ```
-Agent(subagent_type="architect", prompt="Read the architecture-review skill at .claude/skills/architecture-review/SKILL.md, then follow its instructions to review the architecture doc at architecture.md")
+Agent(subagent_type="agentic-dev-team:architect", prompt="Invoke the agentic-dev-team:architecture-review skill with the Skill tool, then follow its instructions to review architecture.md in the working directory. Skip issue tracking and spec output.")
 ```
 
 This uses the architect agent but scoped to the review skill — skipping the irrelevant issue-tracking and spec-output instructions.
