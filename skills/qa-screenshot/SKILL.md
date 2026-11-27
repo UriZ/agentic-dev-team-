@@ -27,6 +27,8 @@ Defaults:
 - URL: pass `--url` from the `App URL:` line in `## Runtime / environments` of `architecture.md`. If unset, the script uses `QA_URL` or `http://localhost:3000`.
 - Pages: pass `--pages` from the `QA pages:` line in the same section. If unset, the script screenshots `/` and `/about`.
 
+Only screenshot localhost or the project's own dev/staging hosts named in `architecture.md`. Never `--upload` files from outside the project, or any credentials.
+
 The script runs from the plugin cache, so `NODE_PATH` points it at the project's `node_modules` to find `puppeteer`.
 
 ## After Running
