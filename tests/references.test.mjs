@@ -81,7 +81,10 @@ test('design-doc keeps the architecture.md headings the team reads', () => {
   assert.ok(d.includes('**You do not write `architecture.md`.**'), 'design-doc: the architect authors the doc');
   assert.ok(d.includes('second, fresh'), 'design-doc: reviewer is not the author');
   assert.ok(d.includes('judge gate'), 'design-doc: gate after review');
-  assert.ok(read('agents/tl.md').includes('judge gate on the design doc'), 'tl: design doc is gated');
+  const tlg = read('agents/tl.md');
+  assert.ok(tlg.includes('judge gate on the design doc'), 'tl: design doc is gated');
+  assert.ok(tlg.includes('three mandatory stops'), 'tl: hil stops include the system design');
+  assert.ok(tlg.includes('Never move to step 2 on silence'), 'tl: design approval is explicit');
   assert.ok(d.includes('One question per message. Never two.'), 'design-doc: one question at a time');
   assert.doesNotMatch(d, /1-2 questions/, 'design-doc: stale multi-question rule');
   for (const h of ['## Tech Stack', '### Constraints', '## Design Principles', '### UI / visual', '## Runtime / environments']) {
