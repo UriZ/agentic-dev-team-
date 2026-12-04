@@ -5,7 +5,7 @@ This file defines what the judge agent evaluates against. Three layers: project-
 ## Pipeline Configuration
 
 ```
-MODE: yolo                  # yolo / hil — hil: the user approves the task breakdown and each design
+MODE: hil                   # hil / yolo — hil: the user approves the task breakdown and each design
 JUDGES: on                  # on / off — off skips every judge gate (code review, QA, security still run)
 ```
 
@@ -37,7 +37,23 @@ TODO: the overall quality standard for this project.
 
 ## Per-Role Criteria
 
-### Architect
+### Architect — system design (`architecture.md`)
+
+Judged once per project, at the design gate. This doc is deliberately high-level: do not fail it for lacking implementation detail.
+
+| # | Criterion | Weight | Description |
+|---|-----------|--------|-------------|
+| 1 | Covers the product | Critical | Every capability the user described has a home in some module — nothing silently dropped |
+| 2 | No scope creep | Critical | Only what was asked for. No speculative modules, no "Future" sections, no gold-plating |
+| 3 | Decisions are made | Critical | The doc decides. Options presented without a choice, or "TBD" on anything load-bearing, is a FAIL |
+| 4 | Boundaries are real | High | What talks to what, and across which contract. A reader can tell where one module ends and the next begins |
+| 5 | Technology choices justified | High | Each choice names why and what was traded away. Claims about cost, limits or capability were verified, not recalled |
+| 6 | Right altitude | High | No implementation detail (schemas, field lengths, intervals, response formats) — those belong in per-task specs |
+| 7 | Stands alone | High | Understandable without the discovery conversation. If it only makes sense to whoever was in the room, it fails |
+| 8 | Risks named | Medium | The things most likely to break this design are stated, not discovered later |
+| 9 | Contract sections present | Medium | `## Tech Stack` (+ `### Constraints`), `## Design Principles` (+ `### UI / visual`), `## Runtime / environments` — the team reads these by name |
+
+### Architect — implementation spec (per task)
 
 | # | Criterion | Weight | Description |
 |---|-----------|--------|-------------|

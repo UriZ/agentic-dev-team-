@@ -21,15 +21,17 @@ Create a concise, implementation-ready architecture document through a structure
 
 ### Phase 1: Discovery (ask questions, don't assume)
 
-Ask the user questions to understand what they're building. Go slow — ask only 1-2 questions at a time, wait for answers, then ask follow-ups based on what you learned. Don't front-load all questions.
+Ask the user questions to understand what they're building. Go slow — **one question at a time**, wait for the answer, then let it decide what you ask next. Never front-load.
 
 **Question flow (adapt based on answers):**
 1. Start with the core: what does the user do in the product? (one sentence)
 2. Then drill into what matters most based on their answer — target user, key interactions, technical constraints, etc.
-3. Continue until you have enough to draft. Typically 3-5 rounds of 1-2 questions each.
+3. Continue until you have enough to draft. Typically 5-8 questions.
 
 **Rules for questions:**
-- Ask 1-2 questions per round, never more. Wait for answers before asking more.
+- **One question per message. Never two.** Not "A? And related: B?" — that is two. Not a question with sub-parts, a numbered list, or an "also" clause. One thing, asked once, then stop and wait.
+- Ask the question that most changes the design next. If the answer to your question would change which question comes after it, you are asking in the right order.
+- State your own position in a line or two when you have one, so the user has something to push against — then ask the single question.
 - Only ask questions that directly change the architecture. If the answer wouldn't change what you design, don't ask it. Examples of bad questions: team size, budget (unless choosing between paid services), timeline, "who is the target user" (when obvious from context).
 - If a question is obvious from context, don't ask it — just decide.
 - If the user says something is "for later", drop it. Don't design around it.
@@ -38,9 +40,21 @@ Ask the user questions to understand what they're building. Go slow — ask only
 
 When you have enough to draft, say so and move to Phase 2. Don't over-ask.
 
-### Phase 2: Draft the doc
+### Phase 2: The architect drafts the doc
 
-Write `architecture.md` in the project root. Structure:
+**You do not write `architecture.md`.** The architect owns it. Spawn one and give it the discovery material to work from:
+
+```
+Agent(subagent_type="agentic-dev-team:architect", prompt="Write architecture.md for this project from the discovery below. <the Phase 1 questions and the user's answers, verbatim — every question asked and every answer given, not a summary>. Follow the structure and the 'What NOT to include' list from the agentic-dev-team:design-doc skill. Research any technology choice before committing to it. Post a summary of the decisions as a comment on the System design issue #N. Do not open new issues and do not write an implementation spec.")
+```
+
+Pass the Q&A **verbatim**. A summary loses the qualifications the user attached to their answers, and those are usually the binding constraints.
+
+If the architect reports a question it cannot answer from the discovery, ask the user that one question (one at a time, as in Phase 1) and re-spawn it with the answer added. Do not answer on the user's behalf.
+
+The architect fills `architecture.md` in place when the file already exists (`/agentic-dev-team:team-init` scaffolds it): replace its `TODO` lines, keep every heading it already has, never delete or recreate the file.
+
+`## Design Principles` (with `### UI / visual`) and `## Runtime / environments` are read by the team — the TL reads the principles, QA reads `App URL:` and `QA pages:`. Always keep both, even if a value stays `TODO` because it isn't known yet. Structure:
 
 ```markdown
 # [Project Name] — Architecture
@@ -65,6 +79,21 @@ Write `architecture.md` in the project root. Structure:
 
 ## Tech Stack
 [Table: Component | Technology | Why (one phrase)]
+
+### Constraints
+[Hard constraints: hosting, budget, compliance, allowed dependencies.]
+
+## Design Principles
+[Project-specific principles that guide all decisions. 2-4 bullets, no padding.]
+
+### UI / visual
+[Visual design principles for UI work. `TODO` if the project has no UI.]
+
+## Runtime / environments
+[Read by QA. Keep both lines; `TODO` means unset.]
+
+App URL: [URL QA uses for screenshots and API checks, e.g. http://localhost:3000]
+QA pages: [comma-separated paths QA screenshots by default, e.g. /,/about]
 ```
 
 **What NOT to include:**
@@ -77,13 +106,13 @@ Write `architecture.md` in the project root. Structure:
 
 ### Phase 3: Critical review
 
-After the draft is written, spawn an architect subagent with the `agentic-dev-team:architecture-review` skill to critically review the doc. Use:
+Spawn a **second, fresh** architect to review the draft — never reuse the one that wrote it, which would be reviewing its own work:
 
 ```
-Agent(subagent_type="agentic-dev-team:architect", prompt="Invoke the agentic-dev-team:architecture-review skill with the Skill tool, then follow its instructions to review architecture.md in the working directory. Skip issue tracking and spec output.")
+Agent(subagent_type="agentic-dev-team:architect", prompt="Invoke the agentic-dev-team:architecture-review skill with the Skill tool, then follow its instructions to review architecture.md in the working directory. Post your findings as a comment on the System design issue #N and return them as your final message. Do not write an implementation spec.")
 ```
 
-This uses the architect agent but scoped to the review skill — skipping the irrelevant issue-tracking and spec-output instructions.
+This uses the architect agent but scoped to the review skill — skipping the irrelevant spec output. Substitute the real issue number for `#N`. If the agent's final message comes back empty, read the findings from the issue comment rather than re-running the review. The reviewer gets the file, not the drafting conversation: if the doc only makes sense to someone who sat through discovery, that is a finding.
 
 ### Phase 4: Incorporate feedback
 
@@ -98,9 +127,11 @@ For each finding, include enough context that the user can make an informed deci
 
 Don't compress findings into one-liners. The user needs to understand each issue well enough to say yes or no.
 
-Apply the fixes the user agrees with. Don't add complexity the user didn't ask for.
+Re-spawn the architect to apply the fixes the user agrees with — it owns the file, so you do not edit it yourself. Don't add complexity the user didn't ask for.
 
-### Phase 5: User review
+### Phase 5: Judge gate, then user review
+
+When the TL ran this skill, hand the doc back for its judge gate before asking the user to sign off — the gate scores the design against **Architect — system design** in `criteria.md`, and a FAIL returns it to the architect. Skipped when `JUDGES` is off, and not applicable when a user ran the skill standalone.
 
 Ask the user to review the final doc. Apply any final changes. Done.
 

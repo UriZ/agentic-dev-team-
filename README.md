@@ -25,9 +25,14 @@ Requires: the project is a git repo with a GitHub `origin`; `gh auth login` done
     }
   },
   "enabledPlugins": { "agentic-dev-team@agentic-dev-team": true },
-  "agent": "agentic-dev-team:tl"
+  "agent": "agentic-dev-team:tl",
+  "permissions": {
+    "allow": ["WebSearch", "WebFetch"]
+  }
 }
 ```
+
+The TL, architect and ui-designer are granted `WebSearch`/`WebFetch` by the plugin, but a plugin cannot grant *permissions* — without the `allow` entries above, research during design just prompts or fails. Add whatever else your project needs (`Read`, `Edit`, `Bash(...)`) to the same block.
 
 **2. Install the plugin** (once per clone):
 
@@ -61,7 +66,7 @@ Notes:
 | `BACKLOG.md` | Work items; the entry point for the pipeline | the user and the TL |
 | `SESSION_LOG.md` | Activity log | all agents |
 | `criteria.md` | Quality bar and judge knobs (`STRICTNESS`, `GATE_MODE`, `MAX_RETRIES`, `SCORE_THRESHOLD`) | the user, plus retro edits |
-| `architecture.md` | Tech stack, constraints, design principles, `Runtime / environments` (App URL, QA pages) | the architect (the user may fill runtime values) |
+| `architecture.md` | Tech stack, constraints, design principles, `Runtime / environments` (App URL, QA pages) | the architect, via `design-doc` and later specs (the user may fill runtime values) |
 | `team-overrides.md` | Retro lessons per role and the optional `Approver:` line | TL retros (the `Approver:` line by the user) |
 
 The approver defaults to the GitHub owner of `origin`. Permissions belong in your own `.claude/settings.json`; plugins can't grant them.
@@ -74,7 +79,7 @@ Configure in `criteria.md`, or per task with an issue label (the label wins):
 
 | Setting | Values | Effect |
 |---|---|---|
-| `MODE` | `yolo` (default) / `hil` | `hil`: you approve the task breakdown and each design before work continues |
+| `MODE` | `hil` (default) / `yolo` | `hil`: you approve the task breakdown and each design before work continues |
 | `JUDGES` | `on` (default) / `off` | `off`: no judge gates; code review, QA and security still run |
 
 Labels: `hil`, `yolo`, `judges-on`, `judges-off`. Pushes and deploys always need your approval, in every mode.

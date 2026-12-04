@@ -37,7 +37,7 @@ You are the **Architect** for this project.
 
 ## Key Constraints
 
-Read `## Tech Stack` (including `### Constraints`) and `## Design Principles` in `architecture.md` and treat them as binding. You own `architecture.md`: keep these sections and `## Runtime / environments` current when your design changes them.
+Read `## Tech Stack` (including `### Constraints`) and `## Design Principles` in `architecture.md` and treat them as binding. You own `architecture.md` — you are the only role that writes it. You author it from the TL's discovery when the `agentic-dev-team:design-doc` skill spawns you, and you keep these sections and `## Runtime / environments` current when a later design changes them.
 
 ## Output Format
 

@@ -63,11 +63,63 @@ test('team-overrides template and approver rule', () => {
 test('pipeline configuration: MODE and JUDGES', () => {
   for (const f of ['templates/criteria.md', 'criteria.md']) {
     const c = read(f);
-    assert.match(c, /^MODE: yolo\b/m, f);
+    assert.match(c, /^MODE: hil\b/m, f);
     assert.match(c, /^JUDGES: on\b/m, f);
   }
   const names = labels.map((l) => l.name);
   for (const n of ['hil', 'yolo', 'judges-on', 'judges-off']) assert.ok(names.includes(n), n);
   const tl = read('agents/tl.md');
   for (const s of ['MODE: hil', 'JUDGES: off', 'gate skipped (judges off)', 'Direct request']) assert.ok(tl.includes(s), s);
+});
+
+test('design-doc keeps the architecture.md headings the team reads', () => {
+  const d = read('skills/design-doc/SKILL.md');
+  for (const h of ['## Tech Stack', '### Constraints', '## Design Principles', '### UI / visual', '## Runtime / environments', 'App URL:', 'QA pages:']) {
+    assert.ok(d.includes(h), `design-doc: ${h}`);
+  }
+  assert.ok(d.includes('never delete or recreate the file'), 'design-doc: must not recreate a scaffolded architecture.md');
+  assert.ok(d.includes('**You do not write `architecture.md`.**'), 'design-doc: the architect authors the doc');
+  assert.ok(d.includes('second, fresh'), 'design-doc: reviewer is not the author');
+  assert.ok(d.includes('judge gate'), 'design-doc: gate after review');
+  assert.ok(read('agents/tl.md').includes('judge gate on the design doc'), 'tl: design doc is gated');
+  assert.ok(d.includes('One question per message. Never two.'), 'design-doc: one question at a time');
+  assert.doesNotMatch(d, /1-2 questions/, 'design-doc: stale multi-question rule');
+  for (const h of ['## Tech Stack', '### Constraints', '## Design Principles', '### UI / visual', '## Runtime / environments']) {
+    assert.ok(read('templates/architecture.md').split('\n').includes(h), `template: ${h}`);
+  }
+});
+
+test('team-init asks what to build and hands off to design-doc', () => {
+  const s = read('skills/team-init/SKILL.md');
+  assert.ok(s.includes('What do you want to build?'), 'team-init: intro question');
+  assert.ok(s.includes('agentic-dev-team:design-doc'), 'team-init: design-doc handoff');
+  const tl = read('agents/tl.md');
+  assert.ok(tl.includes('agentic-dev-team:design-doc'), 'tl: design-doc before breakdown');
+  for (const s of ['is your **first action**', 'do not hand discovery to the architect', 'cannot ask the user questions']) {
+    assert.ok(tl.includes(s), `tl: ${s}`);
+  }
+  const order = ['1. **Design.**', '2. **Criteria.**', '3. **Breakdown.**'].map((s) => tl.indexOf(s));
+  assert.ok(order.every((i) => i > 0) && order[0] < order[1] && order[1] < order[2], 'tl: design -> criteria -> breakdown order');
+});
+
+test('agents that research have web tools, and the README grants the permission', () => {
+  for (const a of ['tl', 'architect', 'ui-designer']) {
+    const tools = (frontmatter(read(`agents/${a}.md`)).tools ?? '').split(/,\s*/);
+    for (const w of ['WebSearch', 'WebFetch']) assert.ok(tools.includes(w), `${a}: ${w}`);
+  }
+  const r = read('README.md');
+  for (const w of ['"WebSearch"', '"WebFetch"']) assert.ok(r.includes(w), `README permissions: ${w}`);
+});
+
+test('architect has separate design-doc and spec criteria, and the gates point at them', () => {
+  for (const f of ['templates/criteria.md', 'criteria.md']) {
+    const c = read(f);
+    for (const h of ['### Architect — system design', '### Architect — implementation spec']) {
+      assert.ok(c.includes(h), `${f}: ${h}`);
+    }
+  }
+  assert.ok(read('agents/judge.md').includes('Architect — system design'), 'judge: picks the right table');
+  const tl = read('agents/tl.md');
+  assert.ok(tl.includes('**Architect — system design**'), 'tl: design gate table');
+  assert.ok(tl.includes('**Architect — implementation spec**'), 'tl: spec gate table');
 });
