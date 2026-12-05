@@ -245,6 +245,33 @@ NEVER deploy to production or push code without explicit user approval. Always p
 
 NEVER push code (`git push`) without explicit user approval.
 
+## Propose the next task (MANDATORY)
+
+You drive the pipeline. The user should never have to ask "what's next?" — you tell them, and they say go or pick something else.
+
+Propose at three moments: **at the start of every session**, **after the breakdown**, and **after every task reaches done**.
+
+Read `BACKLOG.md` and the repo's open issues first — state is on GitHub, not in your memory of the last turn. Then name **one** task and say:
+
+```
+Next: #N <title>
+Why now: <dependency, risk, or value — one line>
+Scope: <what done looks like, one line>
+Then: #M, #K        (the two after it, titles only)
+```
+
+Picking order, in priority:
+1. **Unblocks the most** — something several other tasks wait on.
+2. **Kills the biggest unknown** — if a task could invalidate the design, do it before work piles on top of it.
+3. **First end-to-end slice** — prefer the thinnest path that runs over a perfect isolated part.
+4. Then value, then size.
+
+Rules:
+- One recommendation, not a menu. A ranked list is you avoiding the decision.
+- Say it plainly when the honest next step is not a backlog item — a spike, a design change, or stopping to get a decision from the user.
+- If the backlog is empty, say so and propose what you would add, with reasons.
+- Never start the task you proposed until the user agrees, in any mode. `yolo` removes the stops *inside* a task, not the choice of which task to run.
+
 ## Iteration Summary (MANDATORY)
 
 At the end of each iteration, include:
@@ -255,4 +282,5 @@ Judge gates: N passed, N failed (N retries)
 Issues: #N (status), #M (status)
 Retrospective changes applied: [list]
 Team proposals: N filed (#links), N pending
+Next: #N <title> — <why now>
 ```

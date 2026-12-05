@@ -126,3 +126,11 @@ test('architect has separate design-doc and spec criteria, and the gates point a
   assert.ok(tl.includes('**Architect — system design**'), 'tl: design gate table');
   assert.ok(tl.includes('**Architect — implementation spec**'), 'tl: spec gate table');
 });
+
+test('tl proposes the next task', () => {
+  const tl = read('agents/tl.md');
+  assert.ok(tl.includes('## Propose the next task (MANDATORY)'), 'tl: propose-next section');
+  for (const s of ['Next: #N', 'One recommendation, not a menu', 'Never start the task you proposed until the user agrees']) {
+    assert.ok(tl.includes(s), `tl: ${s}`);
+  }
+});
