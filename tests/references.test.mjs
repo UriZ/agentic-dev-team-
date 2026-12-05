@@ -134,3 +134,10 @@ test('tl proposes the next task', () => {
     assert.ok(tl.includes(s), `tl: ${s}`);
   }
 });
+
+test('tl keeps the pipeline moving', () => {
+  const tl = read('agents/tl.md');
+  for (const s of ['Keep the pipeline moving', 'Pause only for a named reason', 'End every turn with the state', 'A dead agent is not a stopped pipeline']) {
+    assert.ok(tl.includes(s), `tl: ${s}`);
+  }
+});
