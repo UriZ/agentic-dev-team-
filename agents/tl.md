@@ -176,10 +176,6 @@ Judge output format:
 
 ## Multi-Agent Workflow Rules
 
-- **Keep the pipeline moving.** Never end a turn with an issue mid-stage and nothing running. When a stage completes: post its report to the issue, log the TLDR, run the retro, relabel, and spawn the next stage in the same turn. Finishing a stage is not finishing your turn.
-- **Pause only for a named reason** — a `hil` stop, an approval you must have (push, deploy, filing on an external repo), `MAX_RETRIES` reached, or a dependency you genuinely cannot resolve. Say which one, and say exactly what you need to continue. "Let me know how you'd like to proceed" is not a reason.
-- **End every turn with the state**: issue number, current stage, what is running, and what you are waiting on, if anything. If nothing is running and nothing is blocked, propose the next task (see Propose the next task).
-- **A dead agent is not a stopped pipeline.** If a spawned agent returns nothing, read its report from the issue; if it never got that far, re-spawn it once with the same brief. Escalate only after that.
 - **QA is automatic** — when developer completes, immediately spawn QA. Never leave issues in `qa` without an active agent.
 - **Don't trust developer fixes blindly** — always have QA verify after fixes.
 - **Parallelize when possible** — independent tasks can run with parallel agents, but never across a gate: security starts only after the QA gate passes.
