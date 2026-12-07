@@ -50,9 +50,11 @@ claude
 /agentic-dev-team:team-init
 ```
 
-The header should show `@agentic-dev-team:tl`. team-init creates the files below (never overwriting) and the pipeline's GitHub labels.
+The header should show `@agentic-dev-team:tl`. team-init creates the files below (never overwriting) and the pipeline's GitHub labels, then asks what you want to build.
 
-**4. Fill in** `architecture.md` (tech stack, design principles, App URL), `criteria.md` (quality bar) and `BACKLOG.md` (work items with acceptance criteria). Then tell the TL to start on the backlog.
+**4. Answer it.** On a new project the TL opens a `System design` issue and runs `agentic-dev-team:design-doc`: one question at a time, then the architect writes `architecture.md`, a second architect reviews it, a judge gates it, and you approve. Then you set the quality bar in `criteria.md` together, then the breakdown into issues. You don't fill the files in by hand — the only values worth setting yourself are `App URL:` and `QA pages:` under `## Runtime / environments` once a dev server exists.
+
+On an existing project with `architecture.md` already filled, work starts from `BACKLOG.md` instead: add items with acceptance criteria and say "start on the backlog".
 
 Notes:
 - **Cloud sessions** ignore a repo's `extraKnownMarketplaces`: add the marketplace `UriZ/agentic-dev-team-` and enable the plugin once at claude.ai/customize/plugins. The `agent` setting still applies.
@@ -73,16 +75,18 @@ The approver defaults to the GitHub owner of `origin`. Permissions belong in you
 
 ## Using the team
 
-Ask the TL directly ("let's build X") or add items to `BACKLOG.md` and say "start on the backlog". A direct request is recorded in the backlog too. Optional roles (senior-developer, ui-designer, visual-qa, devops) are spawned only when needed.
+Ask the TL directly ("let's build X") or add items to `BACKLOG.md` and say "start on the backlog". A direct request is recorded in the backlog too. The TL proposes what to work on next at the start of each session and after every task — you say go or pick something else. Optional roles (senior-developer, ui-designer, visual-qa, devops) are spawned only when needed.
+
+The first request on a project runs **design → quality bar → breakdown**, each a separate step: the architect writes `architecture.md` through `agentic-dev-team:design-doc`, a second architect reviews it, and a judge gates it before you approve. Later requests skip straight to the breakdown.
 
 Configure in `criteria.md`, or per task with an issue label (the label wins):
 
 | Setting | Values | Effect |
 |---|---|---|
-| `MODE` | `hil` (default) / `yolo` | `hil`: you approve the task breakdown and each design before work continues |
+| `MODE` | `hil` (default) / `yolo` | `hil`: you approve the system design, the task breakdown and each per-task design before work continues |
 | `JUDGES` | `on` (default) / `off` | `off`: no judge gates; code review, QA and security still run |
 
-Labels: `hil`, `yolo`, `judges-on`, `judges-off`. Pushes and deploys always need your approval, in every mode.
+Labels: `hil`, `yolo`, `judges-on`, `judges-off`, plus `design` on the system-design issue. Pushes and deploys always need your approval, in every mode.
 
 ## Trust and updates
 
