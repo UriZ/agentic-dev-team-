@@ -2,19 +2,31 @@
 
 This file defines what the judge agent evaluates against. Three layers: project-level, per-role, and per-task.
 
+## Pipeline Configuration
+
+```
+MODE: hil                   # hil / yolo — hil: the user approves the task breakdown and each design
+JUDGES: on                  # on / off — off skips every judge gate (code review, QA, security still run)
+```
+
+Per-task override: label the issue `hil` / `yolo` and/or `judges-on` / `judges-off`. The label wins over this file.
+
 ## Judge Configuration
 
 ```
 STRICTNESS: medium          # low / medium / high / paranoid
 GATE_MODE: blocking         # blocking / advisory
 MAX_RETRIES: 2              # max retries per gate before escalating to user
+SCORE_THRESHOLD: 7          # minimum judge score (1-10) to pass
 ```
 
 ---
 
 ## Project-Level Quality Bar
 
-{{PROJECT_QUALITY_BAR}}
+- `npm test` and `claude plugin validate --strict .` pass
+- Files under agents/, skills/, shared/, scripts/, templates/ contain nothing project-specific
+- No npm dependencies
 
 <!-- Example:
 - Target quality: "Production-grade SaaS comparable to top indie products"
@@ -25,9 +37,28 @@ MAX_RETRIES: 2              # max retries per gate before escalating to user
 
 ---
 
+### Final gate
+- Merge pre-checks (clean trees, file-ownership checks, conflict pre-check) pass — Critical
+
 ## Per-Role Criteria
 
-### Architect
+### Architect — system design (`architecture.md`)
+
+Judged once per project, at the design gate. This doc is deliberately high-level: do not fail it for lacking implementation detail.
+
+| # | Criterion | Weight | Description |
+|---|-----------|--------|-------------|
+| 1 | Covers the product | Critical | Every capability the user described has a home in some module — nothing silently dropped |
+| 2 | No scope creep | Critical | Only what was asked for. No speculative modules, no "Future" sections, no gold-plating |
+| 3 | Decisions are made | Critical | The doc decides. Options presented without a choice, or "TBD" on anything load-bearing, is a FAIL |
+| 4 | Boundaries are real | High | What talks to what, and across which contract. A reader can tell where one module ends and the next begins |
+| 5 | Technology choices justified | High | Each choice names why and what was traded away. Claims about cost, limits or capability were verified, not recalled |
+| 6 | Right altitude | High | No implementation detail (schemas, field lengths, intervals, response formats) — those belong in per-task specs |
+| 7 | Stands alone | High | Understandable without the discovery conversation. If it only makes sense to whoever was in the room, it fails |
+| 8 | Risks named | Medium | The things most likely to break this design are stated, not discovered later |
+| 9 | Contract sections present | Medium | `## Tech Stack` (+ `### Constraints`), `## Design Principles` (+ `### UI / visual`), `## Runtime / environments` — the team reads these by name |
+
+### Architect — implementation spec (per task)
 
 | # | Criterion | Weight | Description |
 |---|-----------|--------|-------------|
@@ -38,6 +69,7 @@ MAX_RETRIES: 2              # max retries per gate before escalating to user
 | 5 | Risks identified | Medium | Edge cases, failure modes, and constraints are called out explicitly |
 | 6 | Implementation actionable | High | Spec is detailed enough that a developer can implement without asking questions |
 | 7 | Technology choices justified | Medium | Any technology or library choice has clear reasoning with tradeoffs |
+| 8 | Operational procedures verified | High | Migration/release/setup steps are dry-run verified ("must print nothing" checks include a negative control), or explicitly flagged as unverified; each step names who performs it; no "optional" steps without an exact command and expected output |
 
 ### Developer
 
@@ -45,22 +77,23 @@ MAX_RETRIES: 2              # max retries per gate before escalating to user
 |---|-----------|--------|-------------|
 | 1 | Matches spec | Critical | Implementation matches the architect's spec — no deviations without justification |
 | 2 | Build passes | Critical | Code compiles/builds without errors |
-| 3 | Feature works | Critical | The implemented feature actually functions as specified |
+| 3 | Feature works | Critical | The implemented feature actually functions as specified — user-facing commands shown working as commands, with checked (not truncated) output |
 | 4 | Tests present | High | Implementation is tested (unit, integration, or manual verification documented) |
 | 5 | Code quality | Medium | Clean, readable code following project conventions |
 | 6 | No scope creep | High | Only what was specified was built — no extra features, no refactoring beyond scope |
 | 7 |less is more| High | short concise code and text. no ai slop |
+| 8 | Shipped files project-agnostic | High | `agents/`, `skills/`, `shared/`, `scripts/`, `templates/` contain no content specific to this repo — that goes in `team-overrides.md` |
 
 
 ### QA
 
 | # | Criterion | Weight | Description |
 |---|-----------|--------|-------------|
-| 1 | All acceptance criteria tested | Critical | Every criterion from the issue was explicitly verified |
+| 1 | All acceptance criteria tested | Critical | Every criterion from the issue was explicitly verified — one evidence row (command + output) per AC — doc-content ACs via a `grep -n`/`sed -n` command, not a bare citation; user-facing commands run as commands |
 | 2 | Bug reports actionable | High | Each bug has clear repro steps, expected vs actual, and root cause hypothesis |
 | 3 | Edge cases covered | Medium | Testing went beyond happy path — boundary conditions, error states, invalid input |
 | 4 | Evidence provided | High | Screenshots, console output, or test results included as evidence |
-| 5 | Severity accurate | Medium | Bug severities reflect actual impact, not inflated or deflated |
+| 5 | Severity accurate | Medium | Bug severities reflect actual impact, not inflated or deflated; AC-blocking bugs are at least High |
 
 ### Security
 
@@ -68,9 +101,10 @@ MAX_RETRIES: 2              # max retries per gate before escalating to user
 |---|-----------|--------|-------------|
 | 1 | OWASP coverage | Critical | All relevant OWASP Top 10 categories were checked |
 | 2 | Secrets scan | Critical | Checked for hardcoded secrets in code AND git history |
-| 3 | Findings actionable | High | Each finding has specific remediation steps with code examples |
+| 3 | Findings actionable | High | Each finding has specific remediation steps with code examples; prompt-level fixes are marked hardening up front unless a discriminating test exists |
 | 4 | Severity calibrated | High | Severities reflect actual exploitability and impact |
 | 5 | Dependency audit | Medium | npm/pip audit or equivalent was run |
+| 6 | Fix efficacy honest | High | A fix whose baseline-vs-current test doesn't discriminate is reported as hardening/unproven, never PASS |
 
 ### UI Designer
 
