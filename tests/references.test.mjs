@@ -98,7 +98,7 @@ test('team-init asks what to build and hands off to design-doc', () => {
   assert.ok(s.includes('agentic-dev-team:design-doc'), 'team-init: design-doc handoff');
   const tl = read('agents/tl.md');
   assert.ok(tl.includes('agentic-dev-team:design-doc'), 'tl: design-doc before breakdown');
-  for (const s of ['is your **first action**', 'do not hand discovery to the architect', 'cannot ask the user questions']) {
+  for (const s of ['is your **first action**', 'you ask, the architect writes', 'you never write `architecture.md`', 'cannot ask the user questions']) {
     assert.ok(tl.includes(s), `tl: ${s}`);
   }
   const order = ['1. **Design.**', '2. **Criteria.**', '3. **Breakdown.**'].map((s) => tl.indexOf(s));
