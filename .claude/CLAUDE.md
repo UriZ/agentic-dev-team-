@@ -27,4 +27,4 @@ The root `BACKLOG.md`, `SESSION_LOG.md`, `criteria.md`, `architecture.md` and `t
 
 - Before a PR: `npm test` and `claude plugin validate --strict .`
 - Test the working copy with `claude --plugin-dir .`
-- Every release bumps `version` in `.claude-plugin/plugin.json`; commits without a bump never reach users.
+- The version in `.claude-plugin/plugin.json` is how Claude Code decides to refresh an installed plugin. `.github/workflows/release.yml` bumps the patch and tags it automatically when anything under `agents/`, `skills/`, `shared/`, `scripts/`, `templates/` or `.claude-plugin/` lands on `main` — don't bump by hand unless you want a minor or major, in which case edit `version` in the same PR and the workflow leaves it alone.

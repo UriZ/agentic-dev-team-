@@ -1,0 +1,71 @@
+name: Release
+
+# Bumps the plugin's patch version and tags it whenever shipped files change on main.
+# The version is how Claude Code decides to refresh an installed plugin, so a shipped
+# change without a bump never reaches users. This removes the need to remember it.
+#
+# Nothing happens when only docs, tests, specs or logs change, or when the version was
+# already bumped by hand. Pushes made with GITHUB_TOKEN do not trigger workflows, so the
+# bump commit cannot re-trigger this one.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'agents/**'
+      - 'skills/**'
+      - 'shared/**'
+      - 'scripts/**'
+      - 'templates/**'
+      - '.claude-plugin/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test
+        run: npm test
+
+      - name: Bump patch version if it was not bumped by hand
+        id: bump
+        run: node .github/scripts/bump.mjs
+
+      - name: Commit and tag
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .claude-plugin/plugin.json
+          git commit -m "Release $VERSION [skip ci]"
+          git push origin HEAD:main
+
+      - name: Tag the release
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          TAG="agentic-dev-team--v$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "$TAG already exists — nothing to tag."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "agentic-dev-team $VERSION"
+          git push origin "refs/tags/$TAG"
