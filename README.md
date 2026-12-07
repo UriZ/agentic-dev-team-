@@ -11,6 +11,19 @@ scripts/          team-init.mjs, labels.json
 templates/        the five project files team-init copies into your project
 ```
 
+## Pipeline
+
+[![L'Atelier — one task, end to end](docs/pipeline.svg)](https://uriz.github.io/agentic-dev-team-/)
+
+A new project starts with the system design: the TL asks you one question at a time, the
+architect writes `architecture.md`, a second architect reviews it, a judge gates it, and you
+approve. Then the quality bar, then the breakdown.
+Per-task design only happens when a task needs it — small or obvious work goes straight to
+code. Judges are optional: drop one between any two stages and it scores the work against
+the task's acceptance criteria and that role's bar in `criteria.md`. A FAIL sends the work
+back to whoever caused it. GitHub holds the state throughout — every stage reads the issue
+and writes back to it.
+
 ## Setup — run this in your project
 
 Requires: the project is a git repo with a GitHub `origin`; `gh auth login` done (optional — without it, team-init prints the label commands instead).
@@ -114,16 +127,6 @@ claude --plugin-dir .      # try the working copy
 
 Release: merge to `main`, bump `version` in `.claude-plugin/plugin.json`, run `claude plugin tag .`, and push the tag.
 
-## Pipeline
-
-[![L'Atelier — one task, end to end](docs/pipeline.svg)](https://uriz.github.io/agentic-dev-team-/)
-
-You settle the high-level design with the architect and the breakdown with the TL.
-Detailed design only happens when a task needs it — small or obvious work goes straight to
-code. Judges are optional: drop one between any two stages and it scores the work against
-the task's acceptance criteria and that role's bar in `criteria.md`. A FAIL sends the work
-back to whoever caused it. GitHub holds the state throughout — every stage reads the issue
-and writes back to it.
 
 ## Key Concepts
 
