@@ -99,7 +99,7 @@ Configure in `criteria.md`, or per task with an issue label (the label wins):
 | `MODE` | `hil` (default) / `yolo` | `hil`: you approve the system design, the task breakdown and each per-task design before work continues |
 | `JUDGES` | `on` (default) / `off` | `off`: no judge gates; code review, QA and security still run |
 
-Labels: `hil`, `yolo`, `judges-on`, `judges-off`, plus `design` on the system-design issue. Pushes and deploys always need your approval, in every mode.
+Labels: `hil`, `yolo`, `judges-on`, `judges-off`, plus `design` on the system-design issue. In `yolo` nothing stops inside a task; three things still do, in both modes: a push or deploy, filing an issue on another repo, and your go-ahead on which task runs next.
 
 ## Trust and updates
 

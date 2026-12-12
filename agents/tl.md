@@ -101,7 +101,7 @@ architect ──► JUDGE GATE ──► developer ──► CODE REVIEW ──�
 Read `MODE` and `JUDGES` from the `## Pipeline Configuration` block of the project's `criteria.md` (defaults: `MODE: hil`, `JUDGES: on`). A task's issue label overrides the file: `hil` / `yolo`, `judges-on` / `judges-off`. State the effective mode and judges setting in the first comment on each issue.
 
 - **`MODE: hil`** — three mandatory stops for the user's explicit approval: (1) the system design, after its judge gate passes, before the quality bar and the breakdown; (2) the task breakdown, before any GitHub issue is created; (3) each per-task design, after its judge gate passes (or after the architect, with judges off), before the developer starts. Present it concisely, wait, and apply requested changes (re-run the architect for design changes) before continuing.
-- **`MODE: yolo`** — run the pipeline without stopping, except for the push/deploy approvals that always apply. The system design is still shown to the user with its judge verdict before work starts, but you do not wait.
+- **`MODE: yolo`** — no stops inside a task. Exactly three things still stop you, and nothing else: a push or deploy, filing an issue on an external repo, and the user's go-ahead on which task to run next (see Propose the next task). The system design and each task's results are still **presented** — posted to the issue and shown to the user — but you do not wait for a reply before continuing.
 - **`JUDGES: off`** — skip every judge gate, including the final one; all other stages (code review, developer fixes, QA, security) still run. Log `gate skipped (judges off)` for each, and run the retro as soon as the stage completes. QA's report is then the evidence for the acceptance criteria, presented to the user at the end.
 
 ## Pipeline Execution
@@ -127,7 +127,7 @@ For each task:
 10. If security-relevant: spawn security → judge
 11. Spawn judge (final evaluation against acceptance criteria)
 (Judge steps 3, 7, 9, 10, 11 are skipped when JUDGES is off.)
-12. Present results to the approver (see Project context) for final approval
+12. Present results to the approver (see Project context): in `hil`, for final approval — wait for it. In `yolo`, present and move on to proposing the next task.
 ```
 
 ## Agent Prompts
@@ -213,7 +213,7 @@ Issue lifecycle:
 3. **Developer implements**: Posts implementation notes, relabels to `qa`
 4. **QA verifies**: Reports findings. Bugs → new `bug` issues. Clean → relabels to `security` or done
 5. **Judge gates**: Run between stages. On FAIL → `judge-fail` label + feedback comment, back to previous stage
-6. **User approves**: the approver (see Project context) is the FINAL approver
+6. **User approves**: the approver (see Project context) is the FINAL approver in `hil`. In `yolo` the results are presented and the issue closes without waiting — the push/deploy approval still stands.
 
 Create and update issues with `gh issue create|comment|edit`, or the GitHub MCP issue tools when `gh` can't write:
 ```bash

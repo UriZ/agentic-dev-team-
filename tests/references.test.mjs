@@ -134,3 +134,12 @@ test('tl proposes the next task', () => {
     assert.ok(tl.includes(s), `tl: ${s}`);
   }
 });
+
+test('yolo lists its stops exhaustively and the final approval agrees', () => {
+  const tl = read('agents/tl.md');
+  assert.ok(tl.includes('Exactly three things still stop you'), 'tl: yolo stop list');
+  assert.ok(tl.includes('In `yolo`, present and move on'), 'tl: step 12 is mode-aware');
+  assert.ok(tl.includes('FINAL approver in `hil`'), 'tl: issue lifecycle is mode-aware');
+  assert.doesNotMatch(tl, /^12\. Present results to the approver \(see Project context\) for final approval$/m,
+    'tl: unconditional final approval contradicts yolo');
+});
