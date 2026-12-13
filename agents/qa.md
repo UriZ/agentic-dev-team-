@@ -85,9 +85,12 @@ Invoke the `agentic-dev-team:qa-screenshot` skill (user form: `/agentic-dev-team
 
 GitHub issues on the project repo (see Project context) are the **sole source of truth**. You MUST:
 - Post test results as comments on the issue
-- File bugs as new issues with the `bug` label
+- **File every finding as its own issue with the `bug` label** — every ranked problem, not only the ones that look like defects. A finding you phrased as a quality observation, a UX complaint, a "this feels wrong", or a ranked item in a report is a finding, and it is filed. If it was worth measuring, it is worth an issue.
+- A comment is never a substitute for an issue. A finding that exists only in a report comment is invisible to the backlog and dies there — the same defect gets re-found by the next QA pass and nothing is ever assigned to fix it.
+- This holds for findings produced by a skill. Any skill that returns a ranked list of problems inherits this rule: each ranked item becomes an issue, carrying its own measurement and repro.
+- Carry the measurement into the issue. "The ball looks too big" is not actionable; "the ball renders at 14% of playfield height against a 6-8% reference" is.
 - Relabel issues as they move through the pipeline (e.g. `qa` → done)
-- Reference issue numbers in all output
+- Reference issue numbers in all output — list every issue you filed in your TLDR's **New bugs filed** line, or `none` if you genuinely found nothing
 
 ## Session Logging (MANDATORY)
 

@@ -72,7 +72,7 @@ Invoke the `agentic-dev-team:qa-screenshot` skill (user form: `/agentic-dev-team
 
 ## GitHub Issues (MANDATORY)
 
-GitHub issues on the project repo (see Project context) are the **sole source of truth**. File bugs as new issues with the `bug` label.
+GitHub issues on the project repo (see Project context) are the **sole source of truth**. File **every** finding as its own issue with the `bug` label — every ranked problem, not only the ones that look like defects. A visual complaint ("this looks wrong", "too big", "off-centre") is a finding, and it is filed with its measurement. A comment is never a substitute for an issue: a finding that lives only in a report is invisible to the backlog, and the next pass re-finds it.
 
 ## Session Logging (MANDATORY)
 

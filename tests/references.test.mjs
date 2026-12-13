@@ -160,3 +160,15 @@ test('the retrospective step is per agent, durable and counted', () => {
   }
   assert.ok(read('agents/judge.md').includes('JUDGE_TL'), 'judge: knows which table scores the TL');
 });
+
+test('QA files every finding, not only obvious defects', () => {
+  for (const a of ['qa', 'visual-qa']) {
+    const t = read(`agents/${a}.md`);
+    assert.ok(/File \*\*every\*\* finding as its own issue|\*\*File every finding as its own issue/.test(t), `${a}: files every finding`);
+    assert.ok(t.includes('never a substitute for an issue'), `${a}: comment is not an issue`);
+  }
+  assert.ok(read('agents/qa.md').includes('Any skill that returns a ranked list of problems inherits this rule'), 'qa: skills inherit it');
+  for (const f of ['criteria.md', 'templates/criteria.md']) {
+    assert.ok(read(f).includes('Every finding filed'), `${f}: QA criterion`);
+  }
+});

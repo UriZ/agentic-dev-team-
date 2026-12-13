@@ -96,9 +96,10 @@ Scored when `JUDGE_TL` is on, at the end of a cycle. The TL is the only role who
 |---|-----------|--------|-------------|
 | 1 | All acceptance criteria tested | Critical | Every criterion from the issue was explicitly verified |
 | 2 | Bug reports actionable | High | Each bug has clear repro steps, expected vs actual, and root cause hypothesis |
-| 3 | Edge cases covered | Medium | Testing went beyond happy path — boundary conditions, error states, invalid input |
-| 4 | Evidence provided | High | Screenshots, console output, or test results included as evidence |
-| 5 | Severity accurate | Medium | Bug severities reflect actual impact, not inflated or deflated |
+| 3 | Every finding filed | Critical | Each ranked problem in the report exists as its own issue with the `bug` label. A finding that lives only in a comment was not filed, however well it was measured |
+| 4 | Edge cases covered | Medium | Testing went beyond happy path — boundary conditions, error states, invalid input |
+| 5 | Evidence provided | High | Screenshots, console output, or test results included as evidence |
+| 6 | Severity accurate | Medium | Bug severities reflect actual impact, not inflated or deflated |
 
 ### Security
 
