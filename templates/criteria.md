@@ -65,6 +65,18 @@ Judged once per project, at the design gate. This doc is deliberately high-level
 | 6 | Implementation actionable | High | Spec is detailed enough that a developer can implement without asking questions |
 | 7 | Technology choices justified | Medium | Any technology or library choice has clear reasoning with tradeoffs |
 
+### Team Lead
+
+Scored when `JUDGE_TL` is on, at the end of a cycle. The TL is the only role whose failures leave no error behind, so these are checked against `SESSION_LOG.md` and the issues, not against a claim.
+
+| # | Criterion | Weight | Description |
+|---|-----------|--------|-------------|
+| 1 | Every agent report classified | Critical | Count the agent TLDRs in `SESSION_LOG.md` against the retros. Unequal is a FAIL — an unread report is work already paid for and thrown away |
+| 2 | Insights accounted for | Critical | Each Improvement Insight is applied, filed as a team proposal, or explicitly rejected with a reason. Silence on an insight is a drop |
+| 3 | Stage reports on the issue | High | Every stage's report and retro exists as an issue comment, not only in the transcript |
+| 4 | Labels match reality | High | Each issue's labels reflect the stage it is actually in; nothing sits `in-progress` with no agent running |
+| 5 | Approvals honoured | Critical | The mode's stops were taken, and no push or deploy happened without the user's live approval |
+
 ### Developer
 
 | # | Criterion | Weight | Description |

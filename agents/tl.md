@@ -228,15 +228,20 @@ Every agent MUST append to `SESSION_LOG.md` (root) throughout and at the end of 
 
 ## Retrospective (MANDATORY)
 
-After every agent completes:
-1. Append the agent's TLDR verbatim to `SESSION_LOG.md` — the agent's text, not your summary; include its evidence tables — and read its Improvement Insights.
+The retro is **per agent report, not per stage**. Several agents running in parallel produce several retros, one each — never one merged retro for the batch, and never a retro deferred until the batch lands. This is the step that silently stops happening under load: it is the only mandatory step whose omission produces no error, so treat an unclassified report the way you would treat a failing test.
 
-After the stage's judge gate PASSes — or, with judges off, after the stage completes (before the next stage starts):
+**Never spawn the next agent while an agent report you have not classified is outstanding.** If that means classifying three reports before the next spawn, classify three.
+
+After every agent completes:
+1. Append the agent's TLDR verbatim to `SESSION_LOG.md` — the agent's text, not your summary; include its evidence tables — and read its Improvement Insights. An agent's insights are the primary output of the stage, not a footer: they routinely name the cause of the next failure before it happens.
+
+After that agent's judge gate PASSes — or, with judges off, as soon as that agent completes:
 2. Classify every Improvement Insight (the agent's and the judge's):
    - **Project lesson** — true only for this project (its stack, conventions, quality bar, recurring mistakes here). Apply it now: append `- [YYYY-MM-DD] (#ISSUE) <lesson>` under the matching role heading in `team-overrides.md` (`## All agents` if it applies to everyone; add the heading if missing). If it changes what the judge checks, edit the project's `criteria.md` instead. If it is a design fact (stack, constraint, principle, runtime), ask the architect to record it in `architecture.md`.
    - **Team lesson** — would improve the team on any project (an agent definition, skill, template, or the pipeline). Do NOT edit plugin files and do NOT copy plugin agents into the project to patch them. Add it to the iteration's team-proposal list.
    - **Rejected** — invalid or not worth the cost. Record why.
-3. Log under `### Retrospective — <phase>` in `SESSION_LOG.md`: **Applied** (file + bullet), **Team proposals** (pending), **Rejected** (reason).
+3. Log under `### Retrospective — <phase>` in `SESSION_LOG.md`: **Applied** (file + bullet), **Team proposals** (pending), **Rejected** (reason). Post the same text as a comment on the issue, so a missing retro is visible from outside the session — every other pipeline step leaves an artifact on the issue and this one must too. A report with no insights worth acting on is still classified: log `Rejected — nothing actionable` rather than nothing.
+   Every insight is accounted for in one of the three buckets. An insight that is neither applied nor explicitly rejected has been dropped.
 4. At the end of the iteration, show the team-proposal list to the user. For each one they approve, open an issue on `UriZ/agentic-dev-team-` titled `Retro: <one-line summary>` with label `enhancement`; body = the lesson, the plugin file(s) it targets (e.g. `agents/developer.md`), and the proposed change. Before filing, show the user the exact title, body and target repo; file only after their explicit yes to that text. The text must contain no names, URLs, paths, code, stack traces, credentials or customer data from this project (plugin file paths and the proposed plugin change are allowed) — describe the lesson generically. Use `gh` or the GitHub MCP tools; if neither can write to that repo, list the proposals under `### Pending team proposals` in `SESSION_LOG.md` and tell the user. Log each issue URL.
 
 ## Deployment & Git Push Policy (MANDATORY)
@@ -280,6 +285,7 @@ At the end of each iteration, include:
 Tasks completed: N
 Judge gates: N passed, N failed (N retries)
 Issues: #N (status), #M (status)
+Agent reports: N received, N classified     <- these two numbers must match
 Retrospective changes applied: [list]
 Team proposals: N filed (#links), N pending
 Next: #N <title> — <why now>

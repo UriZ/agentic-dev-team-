@@ -143,3 +143,20 @@ test('yolo lists its stops exhaustively and the final approval agrees', () => {
   assert.doesNotMatch(tl, /^12\. Present results to the approver \(see Project context\) for final approval$/m,
     'tl: unconditional final approval contradicts yolo');
 });
+
+test('the retrospective step is per agent, durable and counted', () => {
+  const tl = read('agents/tl.md');
+  for (const s of [
+    'per agent report, not per stage',
+    'Never spawn the next agent while an agent report you have not classified is outstanding',
+    'Post the same text as a comment on the issue',
+    'Agent reports: N received, N classified',
+  ]) assert.ok(tl.includes(s), `tl: ${s}`);
+
+  for (const f of ['criteria.md', 'templates/criteria.md']) {
+    const c = read(f);
+    assert.ok(c.includes('### Team Lead'), `${f}: TL table`);
+    assert.ok(c.includes('Every agent report classified'), `${f}: TL criterion 1`);
+  }
+  assert.ok(read('agents/judge.md').includes('JUDGE_TL'), 'judge: knows which table scores the TL');
+});
